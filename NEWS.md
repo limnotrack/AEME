@@ -54,6 +54,15 @@
   level/scalar variables always have a `depth` column. The
   function was split into internal helpers.
 
+## `plot_phyto_limitation()`
+
+* New `plot_phyto_limitation()` reads GLM-AED output with `read_model_outputs()`
+  and draws depth-time contours of each phytoplankton group's GPP, `fT` and
+  growth-limitation factors (`fI`, `fNit`, `fPho`, `fSil`), plus a map of the
+  most limiting factor. A seasonal summary of the share of days each factor
+  limits growth near the surface is attached as `attr(, "summary")`. Needs AED
+  diagnostic output (`diag_level = 10`).
+
 ## `plot_aed_succession()`
 
 * New `plot_aed_succession()` plots a chlorophyll a time series above a monthly

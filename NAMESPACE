@@ -219,6 +219,7 @@ export(plot_obs)
 export(plot_output)
 export(plot_output_base)
 export(plot_phs)
+export(plot_phyto_limitation)
 export(plot_phytos)
 export(plot_resid)
 export(plot_spin_up)
@@ -533,6 +534,7 @@ importFrom(patchwork,
   patchworkGrob,
   plot_annotation,
   plot_layout,
+  plot_spacer,
   wrap_plots
 )
 importFrom(processx,run)
