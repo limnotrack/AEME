@@ -1,5 +1,36 @@
 # AEME 0.4.1
 
+## Phytoplankton group shares
+
+* Nine new derived output variables give the share of total phytoplankton made up by
+  cyanobacteria, green algae and diatoms: `PHY_cyano_shr`, `PHY_green_shr` and
+  `PHY_diatom_shr` (daily), `*_shrm` (monthly) and `*_shrs` (seasonal; summer is
+  December to February). The monthly and seasonal shares are the sum of the group
+  over the period divided by the sum of the total, held on every day of the period
+  (as for the annual TLI). The share is taken over the epilimnion, or over the
+  layers shallower than `options(AEME.phyto_share_depth = )` metres, for example 8
+  to match a 0 to 8 m integrated sample. Enable them with
+  `set_vars_sim(model_controls, "PHY_cyano_shrm")`, or request them in `vars_sim`
+  of a calibration.
+* New `phyto_share_obs()` converts sample shares (for example the share of
+  biovolume from phytoplankton counts) to observations of these variables at daily,
+  monthly and seasonal resolution, with an uncertainty (`sd`) for weighting, ready
+  for `add_obs()` and for calibration with `aemetools`.
+
+## Simulated Secchi depth
+
+* `RAD_secchi` is now a derived output variable, so it can be compared with
+  (and calibrated against) observed Secchi depth. It is `secchi_coef / Kd`,
+  where Kd comes from the model's `LKE_efold` (GLM, GOTM; Kd = 1 / efold) or
+  else the extinction coefficient `RAD_extc` (DYRESM, Simstrat), and the
+  result is capped at the lake depth. The coefficient defaults to 1.7
+  (Poole & Atkins, as in `suggest_kw_regime()`); change it with
+  `options(AEME.secchi_coef = )`. Enable it with
+  `set_vars_sim(model_controls, "RAD_secchi")`.
+* `LKE_tlise` and `LKE_tli4` now use simulated `RAD_secchi` as the Secchi
+  depth. They previously used `LKE_photic` (the 1% light depth, ~2.7x deeper
+  than Secchi), which biased the TLI Secchi term.
+
 ## Inflow silica units
 
 * `SIL_rsi` inflow values are no longer auto-converted. Previously a median
