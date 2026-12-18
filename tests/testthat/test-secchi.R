@@ -29,3 +29,9 @@ test_that("RAD_secchi is a registered derived variable", {
   expect_true("RAD_secchi" %in% names(.deriv_registry))
   expect_true(all(c("LKE_efold", "RAD_extc") %in% get_deriv_inputs("RAD_secchi")))
 })
+
+test_that("derived variables are ordered after their dependencies", {
+  ord <- resolve_dependencies(c("LKE_tli4", "LKE_tlise"))
+  expect_lt(match("RAD_secchi", ord), match("LKE_tli4", ord))
+  expect_lt(match("RAD_secchi", ord), match("LKE_tlise", ord))
+})

@@ -198,7 +198,7 @@ test_that("write_aed_param_csv() keeps small values and strips float noise", {
   f <- tempfile(fileext = ".csv")
   write_aed_param_csv(df, f)
   out <- read_aed_param_csv(f)
-  testthat::expect_equal(out$cyano, 1.23457e-5)
+  testthat::expect_equal(out$cyano, 1.2345678e-5)
   testthat::expect_identical(out$diatom, 0.3)
 })
 
