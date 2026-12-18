@@ -660,3 +660,34 @@ test_that("round-trip: .nml structure is identical to input list aside from clas
   class(result) <- NULL
   expect_identical(result, input)
 })
+test_that("print.nml writes numerics with more than 7 significant figures", {
+  x <- .nml(list(a = list(p = 0.123456789012345,
+                          v = c(1, 0.5, 1e-10),
+                          i = 3L,
+                          n = 0.1,
+                          s = "a")))
+  out <- utils::capture.output(print(x))
+  expect_true(any(grepl("p = 0.123456789012345$", out)))
+  expect_true(any(grepl("v = 1, 0.5, 1e-10$", out)))
+  expect_true(any(grepl("i = 3$", out)))
+  expect_true(any(grepl("n = 0.1$", out)))
+
+  # round trip through a file keeps the precision
+  f <- tempfile(fileext = ".nml")
+  on.exit(unlink(f))
+  write_nml(x, f)
+  y <- read_nml(f)
+  expect_equal(y$a$p, 0.123456789012345, tolerance = 1e-15)
+})
+
+test_that("write_aed_param_csv keeps 15 significant figures", {
+  f <- tempfile(fileext = ".csv")
+  on.exit(unlink(f))
+  df <- data.frame(name = "x", value = 0.123456789012345,
+                   noisy = 0.1 + 0.2)
+  write_aed_param_csv(df, f)
+  y <- read_aed_param_csv(f)
+  expect_equal(y$value, 0.123456789012345, tolerance = 1e-15)
+  # floating point noise is still stripped
+  expect_identical(y$noisy, 0.3)
+})

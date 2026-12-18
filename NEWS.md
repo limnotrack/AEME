@@ -1,5 +1,13 @@
 # AEME 0.4.1
 
+## Numeric precision in GLM-AED files
+
+* `write_aed_param_csv()` now writes AED parameter values with 15 significant figures
+  (previously 6), so calibrated values are no longer truncated on write.
+* nml files written by `write_nml()` / `print.nml()` now write numeric values with up to
+  15 significant figures. Previously `cat()`/`paste()` truncated them to R's default of 7,
+  which discarded precision from parameters set via `set_nml()`.
+
 ## Phytoplankton group shares
 
 * Nine new derived output variables give the share of total phytoplankton made up by
