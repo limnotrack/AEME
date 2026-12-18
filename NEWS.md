@@ -1,5 +1,13 @@
 # AEME 0.4.1
 
+## Documentation
+
+* Expanded the Introduction to AEME vignette (model details, ensemble approach, cross-references),
+  comprehensively updated the AEME Inputs vignette (S4 object structure and input requirements), and
+  extended the Set up AEME for a new lake vignette (cross-references, troubleshooting, next steps).
+* New article: Lake Rotoehu water balance and evaporation (`vignettes/articles/rotoehu-water-balance.Rmd`).
+
+
 ## Numeric precision in GLM-AED files
 
 * `write_aed_param_csv()` now writes AED parameter values with 15 significant figures
