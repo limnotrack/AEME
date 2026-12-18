@@ -1,3 +1,14 @@
+# AEME (development version)
+
+## Bug fixes
+
+* Fixed a regression in 0.4.2 where functions that use the `key_naming` dataset failed with
+  `object 'key_naming' not found` when AEME was loaded but not attached, e.g. calling
+  `AEME::run_aeme()` / `AEME::load_output()` from scripts or parallel/PEST workers without
+  `library(AEME)`. 0.4.2 removed the per-function `data("key_naming")` calls; `key_naming` is
+  now bound into the package namespace in `.onLoad()`. Added a regression test that runs in a
+  fresh, unattached R session.
+
 # AEME 0.4.2
 
 ## Documentation
