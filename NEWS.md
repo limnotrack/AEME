@@ -1,4 +1,4 @@
-# AEME 0.4.1
+# AEME 0.4.2
 
 ## Documentation
 
@@ -6,7 +6,6 @@
   comprehensively updated the AEME Inputs vignette (S4 object structure and input requirements), and
   extended the Set up AEME for a new lake vignette (cross-references, troubleshooting, next steps).
 * New article: Lake Rotoehu water balance and evaporation (`vignettes/articles/rotoehu-water-balance.Rmd`).
-
 
 ## Numeric precision in GLM-AED files
 
@@ -47,6 +46,40 @@
   depth. They previously used `LKE_photic` (the 1% light depth, ~2.7x deeper
   than Secchi), which biased the TLI Secchi term.
 
+## GLM-AED initial water-quality values
+
+* `PHS_pip` (`PHS_frp_ads` in GLM-AED) is now initialised through
+  `&init_profiles` `wq_names` / `wq_init_vals` when `simPO4Adsorption` is on in
+  `aed_phosphorus` (tested: GLM accepts it and honours the value, partitioning
+  it with `PHS_frp`). It is still left out when adsorption is off, as GLM
+  aborts on it then. Applies to `build_aeme()` and `set_glm_aed_models()`.
+
+## Calibrate inflow variables
+
+* `inflow_param()` gains `inflow` and `exclude` to restrict a row to, or keep
+  it off, named inflows (stored in `group` as `"only:<id>+<id>"` /
+  `"except:<id>+<id>"`). Without them a row still acts on every inflow that
+  has the variable, which for a downstream lake includes the upstream lake's
+  simulated outflow (`outflow_inflow`).
+
+## Total phosphorus includes adsorbed phosphate
+
+* The GLM-AED `aed_totals` TP list now includes `PHS_frp_ads` when
+  `simPO4Adsorption` is on in `aed_phosphorus`. Adsorbed phosphate is
+  particulate phosphorus in the water, so `PHS_tp` was too low wherever
+  adsorption was simulated.
+
+## `plot_phyto_limitation()`
+
+* New `plot_phyto_limitation()` reads GLM-AED output with `read_model_outputs()`
+  and draws depth-time contours of each phytoplankton group's GPP, `fT` and
+  growth-limitation factors (`fI`, `fNit`, `fPho`, `fSil`), plus a map of the
+  most limiting factor. A seasonal summary of the share of days each factor
+  limits growth near the surface is attached as `attr(, "summary")`. Needs AED
+  diagnostic output (`diag_level = 10`).
+
+# AEME 0.4.1
+
 ## Inflow silica units
 
 * `SIL_rsi` inflow values are no longer auto-converted. Previously a median
@@ -55,12 +88,6 @@
   in mmol/m3.
 
 ## GLM-AED initial water-quality values
-
-* `PHS_pip` (`PHS_frp_ads` in GLM-AED) is now initialised through
-  `&init_profiles` `wq_names` / `wq_init_vals` when `simPO4Adsorption` is on in
-  `aed_phosphorus` (tested: GLM accepts it and honours the value, partitioning
-  it with `PHS_frp`). It is still left out when adsorption is off, as GLM
-  aborts on it then. Applies to `build_aeme()` and `set_glm_aed_models()`.
 
 * `&init_profiles` `wq_init_vals` are now converted from AEME units to GLM-AED
   native units by *dividing* by `conversion_aed` (as for the AED nml, inflows
@@ -80,18 +107,6 @@
   constant. Previously `inf` only scaled flow (name `"inflow"`, unchanged),
   so concentrations could not be varied independently. `inflow_param()`
   builds the rows.
-* `inflow_param()` gains `inflow` and `exclude` to restrict a row to, or keep
-  it off, named inflows (stored in `group` as `"only:<id>+<id>"` /
-  `"except:<id>+<id>"`). Without them a row still acts on every inflow that
-  has the variable, which for a downstream lake includes the upstream lake's
-  simulated outflow (`outflow_inflow`).
-
-## Total phosphorus includes adsorbed phosphate
-
-* The GLM-AED `aed_totals` TP list now includes `PHS_frp_ads` when
-  `simPO4Adsorption` is on in `aed_phosphorus`. Adsorbed phosphate is
-  particulate phosphorus in the water, so `PHS_tp` was too low wherever
-  adsorption was simulated.
 
 ## `get_var()` returns consistent columns
 
@@ -100,15 +115,6 @@
   (previously `sim`), `var_aeme` is no longer returned (use `var_sim`), and
   level/scalar variables always have a `depth` column. The
   function was split into internal helpers.
-
-## `plot_phyto_limitation()`
-
-* New `plot_phyto_limitation()` reads GLM-AED output with `read_model_outputs()`
-  and draws depth-time contours of each phytoplankton group's GPP, `fT` and
-  growth-limitation factors (`fI`, `fNit`, `fPho`, `fSil`), plus a map of the
-  most limiting factor. A seasonal summary of the share of days each factor
-  limits growth near the surface is attached as `attr(, "summary")`. Needs AED
-  diagnostic output (`diag_level = 10`).
 
 ## `plot_aed_succession()`
 
