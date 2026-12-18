@@ -110,6 +110,29 @@ but here we provide a brief overview of the key modules relevant for GLM-AED.
 
 : AED biogeochemical modules available in AEME.
 
+There is a work-in-progress AED module dependency diagram available as a html
+diagram. This can be viewed in R with the `view_aed_modules()` function, which 
+opens the diagram in your RStudio Viewer pane or default web browser. It is
+embedded below in an iframe so its styling does not affect this article.
+
+### View AED modules
+
+```{r vis-aed-modules, eval=FALSE}
+view_aed_modules()
+```
+
+```{r aed-modules, echo=FALSE}
+f <- system.file("extdata", "aed_modules", "aed_module_interactions.html",
+                 package = "AEME")
+htmltools::tags$iframe(
+  srcdoc = paste(readLines(f, warn = FALSE, encoding = "UTF-8"), collapse = "
+"),
+  width = "100%", height = "750px",
+  style = "border: 1px solid #d9dcd5; border-radius: 4px;"
+)
+```
+
+
 ### GLM-AED Parameter Library {#parameter-library}
 
 The `glm_aed_parameter_library` dataset provides a comprehensive list of all 
@@ -180,7 +203,7 @@ DT::datatable(
 ```{r aed-phyto-lib, echo=FALSE}
 
 phyto_file <- system.file(
-  "extdata/glm_aed/aed_phyto_pars.csv",
+  "extdata/aed/aed_phyto_pars.csv",
   package = "AEME"
 )
 aed_phyto_params <- readr::read_csv(phyto_file, show_col_types = FALSE)
@@ -332,7 +355,9 @@ aeme <- build_aeme(
 ```
 
 The configuration files are stored in the `configuration` slot of the `aeme`
-object. For GLM-AED the slot contains the parsed `glm3.nml` and `aed/aed.nml`:
+object. For GLM-AED the slot contains the parsed GLM hydrodynamic nml
+(`glm3.nml` or `glm4.nml`, whichever version was built -- see
+`find_glm_nml()`) and `aed/aed.nml`:
 
 ```{r inspect-config}
 cfg <- configuration(aeme)
@@ -392,6 +417,121 @@ aeme <- set_glm_aed_models(
     "aed_phosphorus"
   )
 )
+```
+
+`set_glm_aed_models()` works on a model that has already been built. To choose
+the modules (and which other AED setup steps run) as part of the build itself,
+pass `aed_options()` to `build_aeme()`:
+
+```{r aed-options, eval=FALSE}
+aeme <- build_aeme(
+  aeme           = aeme,
+  model          = model,
+  model_controls = model_controls,
+  path           = path,
+  ext_elev       = 5,
+  use_bgc        = TRUE,
+  aed            = aed_options(
+    # Only oxygen and nutrient cycling (plus whatever they depend on)
+    modules   = c("aed_sedflux", "aed_oxygen", "aed_nitrogen", "aed_phosphorus"),
+    # Keep the sediment fluxes already in aed.nml rather than estimating them
+    sed_zones = FALSE,
+    # Don't derive the aed_totals variable lists
+    totals    = FALSE
+  )
+)
+```
+
+By default `aed_options()` leaves every step on, so a plain `build_aeme(use_bgc
+= TRUE)` is unchanged. Each step is also available on its own after the build:
+`set_glm_aed_models()`, `set_aed_sed_const2d()` and `set_aed_totals()`.
+
+---
+
+### AED module dependency hierarchy
+
+AED modules are not independent of one another — most reference state
+variables that are only computed if another module is switched on. For
+example, `aed_nitrogen` reduces ammonium using `OXY_oxy` as its oxidant, so it
+requires `aed_oxygen` to also be active; if it is not, GLM aborts at runtime
+with an "Undefined variable" error rather than silently ignoring the missing
+link.
+
+`build_aeme()` resolves this automatically: when you set `simulate = TRUE`
+for a biogeochemical variable via `model_controls`, `initialise_aed()`
+determines which module that variable belongs to, then walks the dependency
+graph below to a fixed point, adding every module that dependency chain
+requires — you never need to enable a module's prerequisites by hand. The
+one place this *isn't* automatic is `set_glm_aed_models()` (used above),
+which sets the active-module list exactly as given, so it is up to you to
+include the full chain if you call it directly. (`aed_options(modules = )`
+adds the prerequisites for you unless you set `resolve_deps = FALSE`.)
+
+The dependency graph, verified directly against the target-variable links
+configured in AEME's bundled `aed.nml` template:
+
+```
+aed_sedflux
+  └─ aed_oxygen           (sediment oxygen demand)
+       ├─ aed_silica          (silica reactant = OXY_oxy)
+       ├─ aed_nitrogen        (nitrification reactant = OXY_oxy; also needs aed_sedflux directly)
+       ├─ aed_phosphorus      (P release reactant = OXY_oxy; also needs aed_sedflux directly)
+       └─ aed_organic_matter  (mineralisation reactant = OXY_oxy)
+            ├─ needs aed_nitrogen        (DON mineralisation product)
+            ├─ needs aed_phosphorus      (DOP mineralisation product = PHS_frp)
+            ├─ aed_zooplankton      (excretion/mortality targets)
+            └─ aed_phytoplankton    (uptake/excretion/mortality targets;
+                                      needs aed_oxygen, aed_nitrogen,
+                                      aed_phosphorus, aed_silica, and
+                                      aed_organic_matter directly)
+                 └─ aed_totals      (TN/TP/TOC totals aggregate state
+                                      variables owned by aed_nitrogen,
+                                      aed_phosphorus, aed_organic_matter,
+                                      and aed_phytoplankton)
+
+aed_macrophyte  (no enforced dependencies — no target-variable links in the
+                 bundled template)
+```
+
+| Module | Required dependencies | Why |
+|--------|-----------------------|-----|
+| `aed_sedflux` | — | Sediment flux is the base of the chain; nothing else must be active first. |
+| `aed_oxygen` | `aed_sedflux` | Sediment oxygen demand flux comes from `aed_sedflux`. |
+| `aed_silica` | `aed_oxygen` | Silica reactant variable is `OXY_oxy`. |
+| `aed_nitrogen` | `aed_oxygen`, `aed_sedflux` | Nitrification reactant is `OXY_oxy`; sediment NH~4~/NO~3~ fluxes come from `aed_sedflux`. |
+| `aed_phosphorus` | `aed_oxygen`, `aed_sedflux` | Redox-sensitive P release reactant is `OXY_oxy`; sediment FRP flux comes from `aed_sedflux`. |
+| `aed_organic_matter` | `aed_oxygen`, `aed_nitrogen`, `aed_phosphorus` | Mineralisation reactant is `OXY_oxy`; DON/DOP mineralisation products feed `aed_nitrogen`/`aed_phosphorus`. |
+| `aed_phytoplankton` | `aed_oxygen`, `aed_nitrogen`, `aed_phosphorus`, `aed_silica`, `aed_organic_matter` | Growth/uptake/excretion/mortality target variables span all five modules (e.g. diatom silica uptake, nutrient uptake, DOM excretion). |
+| `aed_zooplankton` | `aed_organic_matter` | Excretion and mortality products are organic-matter state variables. |
+| `aed_totals` | `aed_nitrogen`, `aed_phosphorus`, `aed_organic_matter`, `aed_phytoplankton` | Its `TN_vars`/`TP_vars`/`TOC_vars` lists aggregate state variables owned by these four modules (e.g. `NIT_nit`, `PHS_frp`, `OGM_doc`, `PHY_green`). |
+| `aed_macrophyte` | — | No target-variable links to other modules in the bundled template. |
+
+: AED module dependency requirements enforced by `initialise_aed()`.
+
+For example, requesting only `NIT_tn` (total nitrogen) in `model_controls`
+looks like a single-variable request, but because it is a diagnostic total
+computed by `aed_totals`, and `aed_totals` in turn depends on nitrogen,
+phosphorus, organic matter, and phytoplankton, `build_aeme()` activates the
+following module set automatically:
+
+```{r nit-tn-example}
+mc <- get_model_controls(use_bgc = TRUE) |>
+  set_vars_sim(vars_sim = "NIT_tn")
+
+aeme_nit_tn <- build_aeme(
+  aeme           = aeme,
+  model          = model,
+  path           = path,
+  model_controls = mc,
+  ext_elev       = 5,
+  use_bgc        = TRUE
+)
+
+config_files <- get_model_config_files(aeme)
+
+
+nml <- read_nml(config_files$glm_aed["aed"])
+get_nml_value(nml, "models")
 ```
 
 ---
@@ -580,6 +720,209 @@ plot_output(aeme = aeme, var_sim = "PHY_tchla")
 
 ---
 
+## Sediment, flux and diagnostic output
+
+GLM-AED writes much more than the variables listed in `model_controls`:
+sediment temperature and heat flux, sediment–water fluxes (lake-wide and for
+each sediment zone), sediment pools and AED diagnostics. They are all in
+`output.nc`, but `run_aeme()` only loads the standard variables (those in
+`model_controls`, plus the lake fluxes) so that loading stays fast and the
+`aeme` object small. The extra output is loaded when you ask for it with
+`extra_vars`.
+
+### Requesting the variables
+
+`load_output()` reads the output of a model that has already been run, so extra
+variables can be added without running the model again. Here we ask for every
+sediment variable:
+
+```{r sed-load-extra}
+aeme_extra <- load_output(
+  aeme       = aeme,
+  model      = model,
+  path       = path,
+  extra_vars = "sediment"
+)
+```
+
+`run_aeme()` takes the same `extra_vars` argument, to load them as part of the
+run. To look at extra output without storing it on the `Aeme` object, use
+`return_type = "output"`. This returns a list with one `aeme_output` per model
+and leaves `aeme` as it was:
+
+```{r sed-return-output}
+sed_out <- load_output(
+  aeme        = aeme,
+  model       = model,
+  path        = path,
+  extra_vars  = "sediment",
+  return_type = "output"
+)
+sed_out$glm_aed
+```
+
+Model output of this kind can be given straight to `plot_model_output()`, for
+example `plot_model_output(sed_out$glm_aed, "SED_Fsed_oxy")`, but not to
+functions that need an `Aeme` object, such as `get_var()` and `plot_output()`. The rest of this
+section stores the variables on the object, so that `get_var()` works. In the
+output the extra variables sit beside the standard ones:
+
+- ordinary `(time)` and `(depth, time)` variables sit alongside `HYD_temp` and
+  the rest;
+- variables with other dimensions (sediment zones, sediment layers) are kept as
+  labelled `aeme_grouped_var` objects in the `sediment` and `diag` sub-lists,
+  so a zone is never mistaken for a depth.
+
+`get_output_vars()` lists what was loaded. The `group` argument picks the
+sub-list:
+
+```{r sed-output-vars}
+get_output_vars(aeme_extra, model = "glm_aed", group = "sediment") |>
+  head(12)
+```
+
+These variables are stored under their raw GLM-AED netCDF names. The
+`glm_extra_vars` table lists what can be requested. It gives each variable an
+AEME name, a label and units, and either name works in `extra_vars` and
+anywhere AEME looks up a variable (`get_var()`, `check_var_in_output()`, ...).
+`SED_*` are the sediment-zone variables and `SEDL_*` the matching lake-wide
+series:
+
+```{r glm-extra-vars}
+glm_extra_vars |>
+  dplyr::filter(group == "sediment") |>
+  dplyr::select(var_aeme, glm_aed, units, name_text) |>
+  head(12)
+```
+
+### Sediment temperature
+
+`SED_temp` is the temperature of the sediment layers beneath each zone. It has
+three dimensions (sediment layer, zone and time), so `get_var()` returns it in
+long format, one row per layer, zone and date. `plot_output()` draws it with one
+line per zone and layer. Use `zone` and `sed_layer`, in either function, to
+choose which. Zones follow the GLM order (1 is the deepest) and layer 1 is the
+shallowest. It is only written when GLM's sediment heat model is on
+(`sed_heat_model = 2` in the GLM nml). If your run does not have it, the
+chunks below that use it are skipped.
+
+```{r sed-temp, eval = "sed_temp" %in% names(output(aeme_extra)$ens_001$glm_aed$sediment), fig.cap = "Sediment temperature (°C) in the top and bottom sediment layer of each zone."}
+sed_temp <- get_var(aeme_extra, model = "glm_aed", var_sim = "SED_temp")
+n_layer  <- max(sed_temp$sed_layers)
+
+# the top and bottom sediment layer of each zone
+plot_output(aeme_extra, var_sim = "SED_temp", sed_layer = c(1, n_layer))
+```
+
+A zone that has no area in GLM's output for the simulated period is returned as
+`NA`, so it is missing from the plot above (zone 3 in this lake). `get_var()`
+takes the same `zone` and `sed_layer` arguments and returns a single series, for
+example the top layer of the deepest zone:
+
+```{r sed-temp-subset, eval = "sed_temp" %in% names(output(aeme_extra)$ens_001$glm_aed$sediment)}
+get_var(aeme_extra, model = "glm_aed", var_sim = "SED_temp",
+        zone = 1, sed_layer = 1) |>
+  head(3)
+```
+
+### Sediment–water fluxes by zone
+
+Fluxes across the sediment–water interface are written for each zone as well as
+for the whole lake. Zone variables (`SED_Fsed_oxy`, `SED_Fsed_amm`, ...) have a
+`nzones` column, and are plotted with `plot_output()` like any other variable,
+with one line per zone:
+
+```{r sed-flux-zone, fig.cap = "Simulated sediment oxygen flux (mmol O2 m⁻² d⁻¹) in each sediment zone."}
+plot_output(aeme_extra, var_sim = "SED_Fsed_oxy")
+```
+
+### Choosing what to keep
+
+Loading every variable in the file (`"all"`) is convenient for exploring a
+single run, but it is wasteful when the model is run many times, as in a
+sensitivity analysis, calibration or ensemble: in this lake it takes about four
+times as long to load and five times the memory, and most of it is never looked
+at. The sediment variables on their own are a small part of that, but a
+calibration usually needs only one or two series. That is why nothing extra is
+loaded by default. `run_aeme()`,
+`run_aeme_ensemble()` and `load_output()` take an `extra_vars` argument to
+choose what is read from `output.nc`. Variables that are not requested are never
+read.
+
+| `extra_vars` | What is loaded |
+|---|---|
+| `"none"` (default) | No extra variables, just the standard set |
+| `c("SED_temp", "SED_Fsed_oxy")` | Only these. AEME or raw netCDF names |
+| `"sediment"` or `"diag"` | Every variable stored in that sub-list |
+| `"all"` | Every variable in `output.nc` |
+
+Two further arguments reduce what is kept for the variables you do select.
+`sed_layers` keeps only some sediment layers of `SED_temp`, and
+`zone_summary = TRUE` adds a lake-wide series for each sediment-zone variable.
+The series is the mean over zones, weighted by the (time-varying) area of each
+zone, and is stored as `<name>_lake`:
+
+```{r extra-vars-run}
+aeme_sel <- load_output(
+  aeme         = aeme,
+  model        = model,
+  path         = path,
+  extra_vars   = c("SED_temp", "SED_Fsed_oxy", "SED_Fsed_amm"),
+  sed_layers   = 1:3,
+  zone_summary = TRUE
+)
+
+size_mb <- function(x) {
+  format(object.size(output(x)$ens_001$glm_aed), units = "MB")
+}
+c(default = size_mb(aeme), all_sediment = size_mb(aeme_extra),
+  selected = size_mb(aeme_sel))
+```
+
+The standard output is identical whatever is requested. Only the extras differ.
+
+```{r extra-vars-compare}
+identical(output(aeme)$ens_001$glm_aed$HYD_temp,
+          output(aeme_sel)$ens_001$glm_aed$HYD_temp)
+names(output(aeme_sel)$ens_001$glm_aed$sediment)
+```
+
+The lake-wide series is a single time series, handy as a calibration target or
+for comparing with whole-lake estimates of sediment oxygen demand:
+
+```{r sed-flux-lake, fig.cap = "Zone-area weighted lake-wide sediment oxygen flux (mmol O2 m⁻² d⁻¹)."}
+plot_output(aeme_sel, var_sim = "SED_Fsed_oxy_lake")
+```
+
+A name ending `_lake` can also be requested on its own, for example
+`extra_vars = "SED_Fsed_oxy_lake"`. AEME then builds that series and does not
+keep the per-zone array behind it.
+
+### Using these variables in ensembles and calibration
+
+`run_aeme_ensemble()` passes `extra_vars`, `sed_layers`, `zone_summary` and
+`keep_diag` to every member, so a sensitivity analysis or calibration run with
+**aemetools** can ask for just the series it needs:
+
+```{r extra-vars-ensemble, eval = FALSE}
+aeme <- run_aeme_ensemble(
+  aeme,
+  model        = "glm_aed",
+  param_sets   = param_sets,     # e.g. sampled with aemetools
+  extra_vars   = c("SED_temp", "SED_Fsed_oxy_lake"),
+  sed_layers   = 1
+)
+
+# Member 3's top-layer sediment temperature, in the deepest zone
+get_var(aeme, model = "glm_aed", var_sim = "SED_temp",
+        zone = 1, sed_layer = 1, ens_n = 3)
+```
+
+The sediment parameters estimated earlier (`sed_temp_mean`, the zone fluxes) are
+the natural ones to vary when these outputs are the target.
+
+---
+
 ## Assessing model performance
 
 When observations are stored in the `aeme` object, `assess_model()` computes a
@@ -587,7 +930,7 @@ suite of skill metrics (RMSE, NSE, bias, Pearson *r*, etc.) for each simulated
 variable:
 
 ```{r assess-model, eval=TRUE}
-skill <- assess_model(aeme = aeme, model = model)
+skill <- assess_aeme(aeme = aeme, model = model)
 skill
 ```
 
@@ -669,8 +1012,9 @@ print(pages$sediment)
 
 ## Working with the GLM configuration directly
 
-The raw `glm3.nml` file and `aed/aed.nml` file can be read, modified, and
-written using the NML helpers bundled with AEME:
+The raw GLM hydrodynamic nml (`glm3.nml` or `glm4.nml`, resolved via
+`find_glm_nml()`) and `aed/aed.nml` file can be read, modified, and written
+using the NML helpers bundled with AEME:
 
 ```{r nml-helpers, eval=FALSE}
 # Retrieve the parsed configuration
@@ -684,6 +1028,16 @@ glm_nml$morphometry$lake_name
 # Access AED biogeochemistry section
 aed_nml <- cfg$bgc$aed
 aed_nml$aed_nitrogen$rnitrif   # nitrification rate
+```
+
+For quick edits to a single parameter without loading the whole config,
+`get_glm_param()`/`set_glm_param()` work directly against the nml file on
+disk (see `vignette("testing-parameters")`):
+
+```{r glm-param-helpers, eval=FALSE}
+path_glm <- file.path(get_lake_dir(aeme), "glm_aed")
+get_glm_param(path_glm, "Kw")
+set_glm_param(path_glm, Kw = 0.5, coef_mix_hyp = 0.3)
 ```
 
 ### Retrieving parameters by module

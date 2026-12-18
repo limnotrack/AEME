@@ -50,13 +50,17 @@ parameter_names <- paste0(names(pars), collapse = ", ")
 
 ## Summary
 
-The AEME package hosts three one-dimensional hydrodynamic models: the DYnamic
-REservoir Simulation Model (DYRESM), the General Lake Model (GLM), and the
+The AEME package hosts four one-dimensional hydrodynamic models: the DYnamic
+REservoir Simulation Model (DYRESM), the General Lake Model (GLM), the
 General Ocean Turbulence Model (GOTM, which has been adapted for closed basins
-for application to lakes and reservoirs). The models can be coupled to their
-corresponding water quality models, the DYRESM-CAEDYM (Computational Aquatic
-Ecosystem Dynamics Model), GLM-AED (Aquatic Ecosystem Dynamics Model), and
-GOTM-WET (Water Ecosystem Tool).
+for application to lakes and reservoirs), and Simstrat. The models can be
+coupled to their corresponding water quality models, the DYRESM-CAEDYM
+(Computational Aquatic Ecosystem Dynamics Model), GLM-AED (Aquatic Ecosystem
+Dynamics Model), GOTM-WET (Water Ecosystem Tool), and Simstrat-AED2/AED.
+
+This vignette assumes at least one model is already installed -- see
+`vignette("installing-models")` if `build_aeme()` below reports a missing
+executable.
 
 Key aspects of the AEME package include:
 
@@ -66,17 +70,20 @@ Key aspects of the AEME package include:
 
 -   Standardised calibration, manipulation and visualisation
 
-This vignette provides an overview of the AEME framework, the three models, and 
+This vignette provides an overview of the AEME framework, the models, and 
 the ensemble approach. For detailed information on data inputs and the S4 
 structure, see the [AEME Inputs](aeme-inputs.html) vignette. For a practical 
 tutorial, see [Setting up AEME for a new lake](setup-new-lake.html).
 
 ## The Three Models {#three-models}
 
-AEME integrates three well-established one-dimensional (1D) lake models, each 
+AEME integrates well-established one-dimensional (1D) lake models, each 
 with distinct computational approaches and strengths. Understanding the 
 differences helps in selecting appropriate models and interpreting ensemble 
 results.
+
+The three models described below are detailed here. AEME also supports a fourth
+model, Simstrat (with AED2), which is documented in the [Simstrat-AED2 article](articles/simstrat-aed2.html).
 
 ### DYRESM-CAEDYM {#dyresm-caedym}
 
@@ -318,10 +325,10 @@ plot_output(aeme = aeme, var_sim = "HYD_temp", model = c("dy_cd", "glm_aed", "go
 
 **Performance Metrics**
 
-Use `assess_model()` to compare model performance against observations:
+Use `assess_aeme()` to compare model performance against observations:
 
 ```{r model-performance, eval=FALSE}
-performance <- assess_model(aeme = aeme)
+performance <- assess_aeme(aeme = aeme, model = "glm_aed", var_sim = "HYD_temp")
 print(performance)
 # Shows RMSE, NSE, R² for each model
 ```

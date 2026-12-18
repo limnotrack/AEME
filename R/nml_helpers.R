@@ -94,7 +94,7 @@ to.glm_boolean <- function(values) {
 #' @return A length-1 named list: \code{list(param_name = param_value)}.
 #' @keywords internal
 #' @noRd
-buildVal <- function(textLine, lineNum, blckName, coerce = TRUE) {
+build_val <- function(textLine, lineNum, blckName, coerce = TRUE) {
   
   # Strip inline comments
   textLine <- strsplit(textLine, "!")[[1]][1]
@@ -191,7 +191,7 @@ buildVal <- function(textLine, lineNum, blckName, coerce = TRUE) {
 #' @param argName string; argument name to search for.
 #' @return Integer index (or indices) of the matching block(s).
 #' @noRd
-findBlck <- function(nml, argName) {
+find_blck <- function(nml, argName) {
   
   if (!is.character(argName)) {
     cli::cli_abort(
@@ -252,7 +252,7 @@ get_block <- function(glm_nml, arg_name, warn = TRUE) {
     blck     <- arg_split[1]
     arg_name <- arg_split[2]
   } else {
-    blck <- findBlck(glm_nml, arg_name)
+    blck <- find_blck(glm_nml, arg_name)
   }
   
   if (length(blck) > 1) {
@@ -281,7 +281,7 @@ get_block <- function(glm_nml, arg_name, warn = TRUE) {
 #' @param arg_list A named list of parameter name-value pairs.
 #' @return An updated nml object.
 #' @noRd
-setnmlList <- function(glm_nml, arg_list) {
+set_nml_list <- function(glm_nml, arg_list) {
   
   if (!is.list(arg_list)) {
     cli::cli_abort(
@@ -346,6 +346,17 @@ ascii_only <- function(file) {
 
 # S3 methods
 
+#' Format numeric nml values with up to 15 significant figures
+#'
+#' Avoids the default 7 significant figure truncation of `cat()`/`paste()`.
+#' Values are formatted element-wise so vectors are not padded to a common
+#' number of decimals. Non-numeric input is returned unchanged.
+#' @noRd
+.format_nml_num <- function(x) {
+  if (!is.numeric(x) || is.integer(x)) return(x)
+  vapply(x, function(v) format(v, digits = 15, trim = TRUE), character(1))
+}
+
 #' Print an nml object
 #'
 #' Renders the nml object in GLM nml file format.
@@ -382,7 +393,7 @@ print.nml <- function(x, ...) {
         } else if (is.character(param_value)) {
           writer <- paste0("'", paste(param_value, collapse = "','"), "'")
         } else {
-          writer <- paste(param_value, collapse = ", ")
+          writer <- paste(.format_nml_num(param_value), collapse = ", ")
         }
       } else if (is.character(param_value)) {
         parts  <- strsplit(param_value, ",")[[1]]
@@ -390,9 +401,9 @@ print.nml <- function(x, ...) {
       } else if (is.logical(param_value)) {
         writer <- to.glm_boolean(param_value)
       } else {
-        writer <- param_value
+        writer <- .format_nml_num(param_value)
       }
-      
+
       cat(writer, "\n", sep = "")
     }
     
@@ -410,6 +421,7 @@ print.nml <- function(x, ...) {
 #' @param object An nml object.
 #' @param ... Further arguments passed to \code{print.nml}.
 #' @return \code{object}, invisibly.
+#' @method summary nml
 #' @export
 summary.nml <- function(object, ...) {
   print(object, ...)

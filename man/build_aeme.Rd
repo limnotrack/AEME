@@ -16,18 +16,25 @@ build_aeme(
   outf_factor = NULL,
   calc_wbal = NULL,
   calc_wlev = NULL,
+  refresh_wbal = FALSE,
   coeffs = NULL,
+  glm_weir = NULL,
   hum_type = NULL,
   est_swr_hr = NULL,
   use_aeme = FALSE,
-  config = NULL
+  config = NULL,
+  output_vars = NULL,
+  mass_balance = TRUE,
+  tz = NULL,
+  aed = NULL
 )
 }
 \arguments{
 \item{aeme}{Aeme object.}
 
 \item{model}{character vector; models to use. One or more of \code{"dy_cd"},
-\code{"glm_aed"}, \code{"gotm_wet"}. Defaults to all models if not found in \code{aeme}.}
+\code{"glm_aed"}, \code{"gotm_wet"}, \code{"simstrat_aed2"}. Defaults to all models if
+not found in \code{aeme}.}
 
 \item{path}{character; directory where input files are located. Defaults to
 the path stored in \code{aeme}, or the current working directory if not set.}
@@ -57,12 +64,31 @@ named by model.}
 
 \item{calc_wlev}{logical; calculate water level. Default: \code{TRUE}.}
 
+\item{refresh_wbal}{logical; recalculate the water balance even if the
+one stored in \code{water_balance(aeme)} was made from identical inputs (the
+meteorology, inflows, outflows, lake level, hypsograph, times, models,
+\code{wb_method} and \code{coeffs}, hashed and stored alongside it). Default:
+\code{FALSE}, so rebuilding after changing only parameters or model controls
+skips the water balance.}
+
 \item{coeffs}{numeric vector of length 2; coefficients for estimating
 surface water temperature when calculating evaporation. If water
 temperature observations are present in \code{aeme}, a linear model is fitted
 against air temperature. Otherwise defaults to
 \eqn{T_{water} = 5 + 0.75 \times T_{air}} (Stefan & Preud'homme, 1993,
 \doi{10.1111/j.1752-1688.1993.tb01502.x}).}
+
+\item{glm_weir}{logical or list; for \code{"glm_aed"}, let GLM spill through its
+own weir (\code{morphometry/crest_elev}, \code{outflow/crest_width},
+\code{outflow/crest_factor}) instead of reading the water-balance (\code{wbal})
+outflow file. The weir is fitted to the observed \code{"outflow"} and lake level
+when both overlap (that outflow is then replaced by the weir), otherwise
+taken from the fitted water-balance \code{C} and \code{h_inv}. When fitted from
+observations, the water-balance \code{C} / \code{h_inv} for the \code{glm_aed} family
+(shared with \code{dy_cd}) are set to the equivalent values so the water
+balance and GLM agree. Other outflows are kept as GLM outlets. A list may
+set \code{crest_width} (m, default 6) and \code{interval} (search range for
+\code{crest_elev}). Default: \code{TRUE}; \code{FALSE} restores the \code{wbal} outflow file.}
 
 \item{hum_type}{integer; humidity input type for GOTM. One of:
 \itemize{
@@ -80,6 +106,28 @@ configuration files. Default: \code{FALSE}.}
 
 \item{config}{list; AEME configuration, typically loaded via
 \code{yaml::read_yaml("aeme.yaml")}.}
+
+\item{output_vars}{character; AEME variable names (e.g.
+\code{c("HYD_temp", "CHM_oxy")}) to restrict each model's written output to,
+applied via \code{\link[=set_output_vars]{set_output_vars()}} once the configuration has been built
+and re-written to disk. Use this to build a lake trimmed for
+calibration / sensitivity analysis, where only one or two variables
+feed the objective. \code{NULL} (default) leaves every model writing its
+full output.}
+
+\item{mass_balance}{logical; passed to \code{\link[=set_output_vars]{set_output_vars()}} when
+\code{output_vars} is supplied - for \code{"glm_aed"} only, keep the GLMv4
+\verb{&mass_balance} diagnostic CSV. Default \code{TRUE}. Ignored when
+\code{output_vars} is \code{NULL}.}
+
+\item{tz}{character; time zone of the meteorology, inflow and outflow date
+columns. Defaults to the value stored in \code{aeme}, or \code{"UTC"}.}
+
+\item{aed}{\code{\link[=aed_options]{aed_options()}} object; which parts of the AED biogeochemistry
+setup to run for \code{"glm_aed"} when \code{use_bgc = TRUE} (the active modules,
+the initial concentrations, the sediment zone fluxes and the
+\code{aed_totals}). \code{NULL} (default) runs all of them. Ignored when
+\code{use_bgc = FALSE}.}
 }
 \value{
 An updated \code{aeme} object.

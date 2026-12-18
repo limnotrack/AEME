@@ -4,19 +4,27 @@
 \alias{input_model_parameters}
 \title{Input model parameters}
 \usage{
-input_model_parameters(aeme, model, param, path)
+input_model_parameters(aeme, model, param, path, derive_totals = TRUE)
 }
 \arguments{
 \item{aeme}{Aeme object.}
 
 \item{model}{character vector; models to use. One or more of \code{"dy_cd"},
-\code{"glm_aed"}, \code{"gotm_wet"}. Defaults to all models if not found in \code{aeme}.}
+\code{"glm_aed"}, \code{"gotm_wet"}, \code{"simstrat_aed2"}. Defaults to all models if
+not found in \code{aeme}.}
 
 \item{param}{data.frame; parameters to input into the model
-configuration files}
+configuration files. Zone-ratio and zone-offset rows made by
+\code{\link[=zone_ratio_param]{zone_ratio_param()}} and \code{\link[=zone_offset_param]{zone_offset_param()}} are expanded to per-zone
+values first (see \code{\link[=expand_zone_ratios]{expand_zone_ratios()}}).}
 
 \item{path}{character; directory where input files are located. Defaults to
 the path stored in \code{aeme}, or the current working directory if not set.}
+
+\item{derive_totals}{logical; if \code{TRUE} (default), the \code{aed_totals} block of
+the GLM-AED \code{aed.nml} is re-derived from the phytoplankton parameters when
+\code{aed.nml} or \code{aed_phyto_pars.csv} parameters are applied, overwriting any
+manual edits to that block. Set \code{FALSE} to leave \code{aed_totals} as it is.}
 }
 \value{
 Aeme object with parameters input into model configuration files

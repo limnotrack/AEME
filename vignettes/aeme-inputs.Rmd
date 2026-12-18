@@ -483,14 +483,20 @@ In-lake observations are stored as a data frame with the following structure:
 |--------|------|-------------|
 | `Date` | character/POSIXct | Observation date and time (`YYYY-MM-DD HH:MM:SS`) |
 | `depth` | numeric | Depth below surface (m) |
-| `var` | character | Variable name (must match `key_naming$var_aeme`) |
+| `var_aeme` | character | Variable name (must match `key_naming$var_aeme`) |
 | `value` | numeric | Observed value |
+
+Two optional columns are also recognised: `depth_to` (the bottom of an
+integrated sample, when the observation covers a depth interval) and `sd` (the
+measurement standard deviation, used for observation weighting during
+calibration). The legacy `depth_from` / `depth_to` pair is still accepted and is
+collapsed to a single `depth` (interval midpoint) with a deprecation warning.
 
 ```{r lake-obs-example, eval=FALSE}
 lake_obs <- data.frame(
   Date  = c("2020-06-15 10:00:00", "2020-06-15 10:00:00", "2020-06-15 10:00:00"),
   depth = c(0, 5, 10),
-  var   = c("HYD_temp", "HYD_temp", "HYD_temp"),
+  var_aeme = c("HYD_temp", "HYD_temp", "HYD_temp"),
   value = c(18.5, 15.2, 10.8)
 )
 ```
@@ -534,7 +540,7 @@ level_obs <- data.frame(
 
 ### How Observations Are Used
 
-1. **Model Validation**: The `assess_model()` function compares model output to 
+1. **Model Validation**: The `assess_aeme()` function compares model output to 
    observations and calculates performance metrics (RMSE, NSE, etc.)
 
 2. **Calibration**: The [aemetools](https://github.com/limnotrack/aemetools) 
@@ -677,8 +683,8 @@ the AEME inputs:
 - Ecosystem: `*.con`, `caedym3p1.bio`, `caedym3p1.chm`, `caedym3p1.sed`
 
 **GLM-AED**
-- Hydrodynamic: `glm3.nml`
-- Ecosystem: `aed2.nml`, `phytos.nml`, `zoops.nml`
+- Hydrodynamic: `glm3.nml` or `glm4.nml` (resolved automatically; see `find_glm_nml()`)
+- Ecosystem: `aed.nml` (or `aed2.nml`) and its phytoplankton/zooplankton parameter files
 
 **GOTM-WET**
 - Hydrodynamic: `gotm.yaml`, `output.yaml`
@@ -946,11 +952,11 @@ plot_output(aeme = aeme, var_sim = "HYD_temp", add_obs = TRUE)
 
 ### Model Comparison
 
-Compare model performance using `assess_model()`:
+Compare model performance using `assess_aeme()`:
 
 ```{r assess-output, eval=FALSE}
-# Compare all models to observations
-assessment <- assess_model(aeme = aeme)
+# Compare a model to observations for one variable
+assessment <- assess_aeme(aeme = aeme, model = "glm_aed", var_sim = "HYD_temp")
 print(assessment)
 
 # Metrics include:

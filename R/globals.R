@@ -15,9 +15,13 @@ utils::globalVariables(c(
   "HYD_temp",
   "Inflow",
   "LKE_outflow",
+  "LKE_outftot",
   "LKE_tli3",
   "LKE_tli4",
-  
+  "Qlh_t",
+  "wbal",
+  "weir_Q_check",
+
   # Meteorological variables
   "MET_humrel",
   "MET_pprain",
@@ -101,6 +105,9 @@ utils::globalVariables(c(
   "glm_aed_parameter_library",
   "glm_aed_parameters",
   "gotm_wet_parameters",
+  "simstrat_aed2_parameters",
+  "simstrat_aed2_parameter_library",
+  "simstrat_aed_parameters",
   "group",
   
   # Physical/numerical
@@ -217,6 +224,7 @@ utils::globalVariables(c(
   "strat",
   "strat_days",
   "surf",
+  "surface_elev",
   "temperature",
   "type",
   "upper",
@@ -234,3 +242,12 @@ utils::globalVariables(c(
   "zi",
   "zone"
 ))
+
+utils::globalVariables(c("inflow", "outflow", "lake", "d_lake", "net_external",
+                         "net_internal", "cum_net_internal", "total_net_internal",
+                         "mean_lake", "retained", "d_storage", "internal", "partner",
+                         "net", "into", "outof", "pool", "term", "rate",
+                         "mmol_d", "compartment", "flux_in", "flux_out",
+                         "Lake", "Out", "days", "scale", "residual",
+                         "explained", "sediment", "atmosphere", "label",
+                         "hjust", "face", "panel", "width", "colour"))

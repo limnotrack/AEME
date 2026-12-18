@@ -6,13 +6,15 @@
 #' @noRd
 config_defaults <- function() {
   cfg_dflt <- list(
-    use_bgc        = FALSE,
     path           = getwd(),
+    model          = "glm_aed",
+    use_bgc        = FALSE,
     model_controls = get_model_controls(),
     ext_elev       = 0,
     calc_wbal      = TRUE,
     wb_method      = 2L,
     calc_wlev      = TRUE,
+    glm_weir       = TRUE,
     hum_type       = 3L,
     est_swr_hr     = TRUE
   )
