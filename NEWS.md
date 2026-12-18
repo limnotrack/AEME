@@ -80,6 +80,13 @@
 
 # AEME 0.4.1
 
+## Fixes
+
+* `key_naming` is now bound into the package namespace on load, so functions
+  that read it directly (e.g. `lookup_aeme_vars()`) work when AEME is loaded but
+  not attached. This fixed parallel `run_aeme_ensemble()` workers, which all
+  failed with "object 'key_naming' not found".
+
 ## Inflow silica units
 
 * `SIL_rsi` inflow values are no longer auto-converted. Previously a median
