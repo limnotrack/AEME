@@ -346,6 +346,17 @@ ascii_only <- function(file) {
 
 # S3 methods
 
+#' Format numeric nml values with up to 15 significant figures
+#'
+#' Avoids the default 7 significant figure truncation of `cat()`/`paste()`.
+#' Values are formatted element-wise so vectors are not padded to a common
+#' number of decimals. Non-numeric input is returned unchanged.
+#' @noRd
+.format_nml_num <- function(x) {
+  if (!is.numeric(x) || is.integer(x)) return(x)
+  vapply(x, function(v) format(v, digits = 15, trim = TRUE), character(1))
+}
+
 #' Print an nml object
 #'
 #' Renders the nml object in GLM nml file format.
@@ -382,7 +393,7 @@ print.nml <- function(x, ...) {
         } else if (is.character(param_value)) {
           writer <- paste0("'", paste(param_value, collapse = "','"), "'")
         } else {
-          writer <- paste(param_value, collapse = ", ")
+          writer <- paste(.format_nml_num(param_value), collapse = ", ")
         }
       } else if (is.character(param_value)) {
         parts  <- strsplit(param_value, ",")[[1]]
@@ -390,9 +401,9 @@ print.nml <- function(x, ...) {
       } else if (is.logical(param_value)) {
         writer <- to.glm_boolean(param_value)
       } else {
-        writer <- param_value
+        writer <- .format_nml_num(param_value)
       }
-      
+
       cat(writer, "\n", sep = "")
     }
     

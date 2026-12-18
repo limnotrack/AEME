@@ -1,7 +1,7 @@
 Type: Package
 Package: AEME
 Title: Aquatic Ecosystem Model Ensemble
-Version: 0.4.1
+Version: 0.4.2
 Authors@R: c(
     person("Tadhg", "Moore", , "tadhg@limnotrack.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-3834-8868")),
@@ -77,5 +77,5 @@ Config/testthat/edition: 3
 Encoding: UTF-8
 Language: en-GB
 LazyData: true
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2
 Roxygen: list(markdown = TRUE)

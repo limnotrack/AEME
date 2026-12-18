@@ -132,7 +132,12 @@ read_glm_output <- function(nc = NULL, vars_sim = NULL, depths = NULL,
   # (`NS`) with either NC_FILL_DOUBLE or -- worse -- a stale value carried
   # over from an earlier step, so mask by `NS` when it is available and fall
   # back to the fill-value magnitude otherwise.
-  mod_layers <- ncdf4::ncvar_get(nc, "z")[, date_index, drop = FALSE]
+  # Read only the requested time steps (see .nc_get_time_subset()): `z` is
+  # layers x time and, with every GLM variable below, is the bulk of the file.
+  mod_layers <- .nc_get_time_subset(nc, "z", date_index)
+  if (is.null(dim(mod_layers))) {
+    mod_layers <- matrix(mod_layers, nrow = 1L)
+  }
   mod_layers[!is.na(mod_layers) & abs(mod_layers) > 1e6] <- NA
   if ("NS" %in% names(nc$var)) {
     ns <- ncdf4::ncvar_get(nc, "NS")[date_index]
@@ -215,7 +220,7 @@ read_glm_output <- function(nc = NULL, vars_sim = NULL, depths = NULL,
   }
   
   if ("LKE_photic" %in% vars_sim | "LKE_efold" %in% vars_sim) {
-    rad <- ncdf4::ncvar_get(nc, "radn")[, date_index]
+    rad <- .nc_get_time_subset(nc, "radn", date_index)
     rad <- interp_static_grid(var = rad,
                               midpoints = midpoints,
                               out_depths = out_depths)
@@ -292,7 +297,6 @@ read_glm_output <- function(nc = NULL, vars_sim = NULL, depths = NULL,
           conv_factor <- 1
         }
       }
-      var_out <- ncdf4::ncvar_get(nc, v)
       if (grepl("_Z$", v)) {
         # sediment-zone variable: same labelled form as the load_all sweep
         # (date-subset, with its zone coordinates), not a bare array
@@ -302,22 +306,26 @@ read_glm_output <- function(nc = NULL, vars_sim = NULL, depths = NULL,
           dim_names = vapply(dim_objs, \(d) d$name, character(1)),
           date_index = date_index, dates = dates))
       }
-      if (length(dim(var_out)) == 3) {
-        var_out <- var_out[, , date_index, drop = FALSE]
-      } else if (length(dim(var_out)) == 2) {
-        var <- var_out[, date_index, drop = FALSE]  * conv_factor
+      # Only the requested time steps are read from disk; the result is
+      # already subset along time.
+      var_out <- .nc_get_time_subset(nc, v, date_index)
+      n_dim <- max(1L, length(dim(var_out)))
+      if (n_dim == 3) {
+        # already subset to date_index
+      } else if (n_dim == 2) {
+        var <- var_out * conv_factor
         out <- .glm_depth_profile(var = var, midpoints = midpoints,
                                   out_depths = out_depths,
                                   raw_output = raw_output)
         return(out)
-      } else if (length(dim(var_out)) == 1) {
+      } else if (n_dim == 1) {
         # ncdf4::ncvar_get() can return a single-dimension variable with a
         # length-1 dim attribute still attached (class "array", not a
         # plain vector), which survives `[` indexing -- strip it so
         # downstream code's is.null(dim(x)) checks correctly treat this as
         # an ordinary 1D time series (matches the as.vector() normalisation
         # already applied to the fixed-name flux variables above)
-        var_out <- as.vector(var_out[date_index] * conv_factor)
+        var_out <- as.vector(var_out * conv_factor)
         return(var_out)
       } else {
         cli::cli_abort(paste("Variable", v, "has unsupported number of dimensions"))
@@ -418,13 +426,15 @@ read_glm_output <- function(nc = NULL, vars_sim = NULL, depths = NULL,
           # diagnostics are written once per day (like the flux block
           # above), so carry each day's value across a sub-daily axis --
           # `.glm_fill_daily()` is a no-op for variables written every step.
-          var_out <- ncdf4::ncvar_get(nc, v)
-          as.vector(.glm_fill_daily(var_out[date_index], glm_dates[date_index]) *
+          var_out <- .nc_get_time_subset(nc, v, date_index)
+          as.vector(.glm_fill_daily(as.vector(var_out), glm_dates[date_index]) *
                       conv_factor)
         } else if (setequal(dim_names, c("z", "time"))) {
-          var_out <- ncdf4::ncvar_get(nc, v)
+          # Subset along time on disk, keeping the file's axis order, then
+          # put layers first as before
+          var_out <- .nc_get_time_subset(nc, v, date_index)
           if (dim_names[1] != "z") var_out <- t(var_out)
-          var <- var_out[, date_index, drop = FALSE] * conv_factor
+          var <- var_out * conv_factor
           .glm_depth_profile(var = var, midpoints = midpoints,
                              out_depths = out_depths,
                              raw_output = raw_output)
