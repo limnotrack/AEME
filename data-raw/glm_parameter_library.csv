@@ -1,7 +1,7 @@
 module,group,parameter,label,symbol,description,units,default,source
 glm_setup,,sim_name,Run name,,Title of simulation,string,lake,https://aquatic.science.uwa.edu.au/research/models/GLM/configuration.html
 glm_setup,,max_layers,Layers,N_MAX,Maximum number of layers,-,500,https://aquatic.science.uwa.edu.au/research/models/GLM/configuration.html
-glm_setup,,min_layer_vol,Min layer volume,Delta_V_min,Minimum layer volume,m3,,https://aquatic.science.uwa.edu.au/research/models/GLM/configuration.html
+glm_setup,,min_layer_vol,Min layer volume,Delta_V_min,Minimum layer volume (fraction of lake volume),-,,https://aquatic.science.uwa.edu.au/research/models/GLM/configuration.html
 glm_setup,,min_layer_thick,Min layer thickness,Delta_z_min,Minimum thickness of a layer,m,,https://aquatic.science.uwa.edu.au/research/models/GLM/configuration.html
 glm_setup,,max_layer_thick,Max layer thickness,Delta_z_max,Maximum thickness of a layer,m,,https://aquatic.science.uwa.edu.au/research/models/GLM/configuration.html
 glm_setup,,density_model,Density model,Theta_rho,Switch to set the density equation,-,1,https://aquatic.science.uwa.edu.au/research/models/GLM/configuration.html
