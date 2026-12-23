@@ -203,11 +203,15 @@ write_output_daily_nc <- function(lake_dir, model, vars = NULL) {
     if (length(sel)) keep <- sel
   }
 
+  # GLM lays `z` out as (lon, lat, z, time) and .nc_get_time_subset() reads it
+  # that way, so the re-emitted coordinate keeps the lon/lat axes.
+  tv_lead <- intersect(c("lon", "lat"), names(nc$dim))
+
   # --- rebuild dimensions (time swapped for the daily axis; time-varying
   # dimvars collapsed to a plain index axis)
   has_cal <- !is.na(tcal)
   used_dims <- unique(c(unlist(lapply(keep, var_dim_names)), tv_dim_names,
-                        tdim_name))
+                        if (length(tv_dim_names)) tv_lead, tdim_name))
   new_dims <- lapply(stats::setNames(used_dims, used_dims), function(nm) {
     d <- nc$dim[[nm]]
     if (identical(nm, tdim_name)) {
@@ -252,7 +256,7 @@ write_output_daily_nc <- function(lake_dir, model, vars = NULL) {
   })
   names(new_vars) <- keep
   for (nm in tv_dim_names) {
-    new_vars[[nm]] <- mk_var(nm, c(nm, tdim_name))
+    new_vars[[nm]] <- mk_var(nm, c(tv_lead, nm, tdim_name))
   }
 
   out <- ncdf4::nc_create(dst, new_vars)
