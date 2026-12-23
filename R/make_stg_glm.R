@@ -30,7 +30,7 @@
 make_stg_glm <- function(glm_nml, lakename, bathy, lat, lon, dims_lake, crest,
                         update_sediment = TRUE, use_bgc = TRUE,
                         obs_temp = NULL, nml_file = "glm4.nml",
-                        sed_params = NULL, subdaily = FALSE, init_depth = NULL) {
+                        sed_params = NULL, subdaily = FALSE) {
 
   bathy_glm <- bathy |>
     dplyr::arrange(elev)
@@ -41,26 +41,7 @@ make_stg_glm <- function(glm_nml, lakename, bathy, lat, lon, dims_lake, crest,
 
   max_depth <- max(bathy_glm$elev) - min(bathy_glm$elev)
 
-  # Surface area and below-surface volume at the current water level, for the
-  # size-scaled layer parameters below.
-  surf_elev <- if (!is.null(init_depth)) {
-    min(bathy_glm$elev) + init_depth
-  } else {
-    max(bathy_glm$elev)
-  }
-  surf_elev <- max(min(bathy_glm$elev),
-                   min(surf_elev, max(bathy_glm$elev)))
-  surface_area <- stats::approx(bathy_glm$elev, bathy_glm$area,
-                                xout = surf_elev, rule = 2)$y
-  .sel <- bathy_glm$elev < surf_elev
-  .e <- c(bathy_glm$elev[.sel], surf_elev)
-  .a <- c(bathy_glm$area[.sel], surface_area)
-  lake_volume <- if (length(.e) > 1) {
-    sum(diff(.e) * (utils::head(.a, -1) + utils::tail(.a, -1)) / 2)
-  } else NA_real_
-
-  lp <- .glm_layer_params(max_depth = max_depth, surface_area = surface_area,
-                          lake_volume = lake_volume, conservative = subdaily)
+  lp <- .glm_layer_params(max_depth = max_depth, conservative = subdaily)
   min_layer_thick <- lp$min_layer_thick
   max_layer_thick <- lp$max_layer_thick
   max_layers      <- lp$max_layers
@@ -226,24 +207,22 @@ make_stg_glm <- function(glm_nml, lakename, bathy, lat, lon, dims_lake, crest,
 
 #' Size-scaled GLM layer parameters
 #'
-#' Starting points for the `&glm_setup` layer controls, scaled to lake depth
-#' (and, for the volume, surface area), following a common rule of thumb:
+#' Starting points for the `&glm_setup` layer controls, scaled to lake depth,
+#' following a common rule of thumb:
 #'
 #' \itemize{
 #'   \item `min_layer_thick` from a depth band (finer for shallow lakes);
 #'   \item `max_layer_thick` about 3-5x `min_layer_thick`, on the order of
 #'         `max_depth / 50`;
-#'   \item `max_layers` as `max_depth / min_layer_thick` (layers allowed by
-#'         thickness) plus `1 / (2 * min_layer_vol)` (extra layers GLM can
-#'         make by splitting on volume) plus 20 spare, clamped to
-#'         `[101, 1000]`. GLM writes `max_layers` depth slots to `output.nc`
-#'         at every saved step, so a larger value only costs disk and time.
-#'         Below 101 it can change how GLM sets up the initial layers;
-#'   \item `min_layer_vol` about `min_layer_thick * 1%` of the surface area
-#'         (the volume of a `min_layer_thick`-thick layer where the area has
-#'         dropped to ~1% of the surface), capped at `1e-4` of the lake
-#'         volume so a normal drawdown does not trigger wholesale layer
-#'         merging. Returned in the nml's units (thousands of m3).
+#'   \item `min_layer_vol` fixed at 0.025. GLM reads it as a fraction of the
+#'         lake volume, not a volume, and splits layers holding more than 10
+#'         times it, so smaller values force extra layers.
+#'   \item `max_layers` as `max_depth / min_layer_thick` plus 40 (20 layers
+#'         that can be thinner than the minimum while holding `min_layer_vol`,
+#'         and 20 spare), clamped to `[101, 1000]`. GLM writes `max_layers`
+#'         depth slots to `output.nc` at every saved step, so a larger value
+#'         only costs disk and time. Below 101 it can change how GLM sets up
+#'         the initial layers, and GLM aborts if it runs out.
 #' }
 #'
 #' `conservative = TRUE` (used for sub-daily runs) biases `min_layer_thick`
@@ -251,16 +230,12 @@ make_stg_glm <- function(glm_nml, lakename, bathy, lat, lon, dims_lake, crest,
 #' sub-daily surface heat fluxes.
 #'
 #' @param max_depth numeric; basin depth (m), base to crest.
-#' @param surface_area numeric; lake surface area (m2).
-#' @param lake_volume numeric; lake volume below the surface (m3); `NA` skips
-#'   the volume cap.
 #' @param conservative logical; bias `min_layer_thick` toward the safe end.
 #'
 #' @return list with `min_layer_thick`, `max_layer_thick`, `max_layers`,
 #'   `min_layer_vol`.
 #' @noRd
-.glm_layer_params <- function(max_depth, surface_area, lake_volume,
-                              conservative = FALSE) {
+.glm_layer_params <- function(max_depth, conservative = FALSE) {
   if (!is.finite(max_depth) || max_depth <= 0) max_depth <- 15
 
   band <- if (max_depth < 15) {
@@ -282,24 +257,11 @@ make_stg_glm <- function(glm_nml, lakename, bathy, lat, lon, dims_lake, crest,
   max_lt <- min(5 * mlt, max(3 * mlt, max_depth / 50))
   max_lt <- max(max_lt, 1.5 * mlt)
 
-  # thickness x 1% of surface area, capped at 1e-4 of the lake volume.
-  mlv_m3 <- mlt * 0.01 * surface_area
-  if (is.finite(lake_volume) && lake_volume > 0) {
-    mlv_m3 <- min(mlv_m3, 1e-4 * lake_volume)
-  }
-  if (!is.finite(mlv_m3) || mlv_m3 <= 0) mlv_m3 <- 25   # template default (25 m3)
-
-  min_layer_vol <- signif(max(mlv_m3 / 1000, 1e-3), 4)
-
-  # GLM only merges a layer that is below both the minimum thickness and the
-  # minimum volume, and reads min_layer_vol as a fraction of the lake volume
-  # (splitting above 10x that), so both terms can add layers. It aborts if it
-  # runs out; the floor of 101 keeps the initial layering unaffected.
-  max_layers <- ceiling(max_depth / mlt) + ceiling(1 / (2 * min_layer_vol)) + 20
+  max_layers <- ceiling(max_depth / mlt) + 40
   max_layers <- as.integer(max(101, min(max_layers, 1000)))
 
   list(min_layer_thick = round(mlt, 3),
        max_layer_thick = round(max_lt, 3),
        max_layers      = max_layers,
-       min_layer_vol   = min_layer_vol)
+       min_layer_vol   = 0.025)
 }

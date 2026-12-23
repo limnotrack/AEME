@@ -2,9 +2,13 @@
 
 ## Changes
 
-* GLM builds now write a much smaller `max_layers`: `max_depth / min_layer_thick`, plus
-  `1 / (2 * min_layer_vol)` and 20 spare, within `[101, 1000]` (previously at least 200-500).
-  GLM stores `max_layers` depth slots at every output step, so this shrinks `output.nc`.
+* GLM builds now write a much smaller `max_layers`: `max_depth / min_layer_thick + 40`,
+  within `[101, 1000]` (previously at least 200-500). GLM stores `max_layers` depth slots at
+  every output step, so this shrinks `output.nc`.
+* GLM builds now set `min_layer_vol = 0.025` instead of scaling it with lake size. GLM reads
+  it as a fraction of the lake volume, not a volume in thousands of m3, so the scaled values
+  made small lakes split into extra layers. Lakes that were given 0.025 or more are
+  unaffected; results for smaller lakes change slightly.
 
 ## Bug fixes
 
