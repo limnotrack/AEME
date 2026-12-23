@@ -233,8 +233,12 @@ make_stg_glm <- function(glm_nml, lakename, bathy, lat, lon, dims_lake, crest,
 #'   \item `min_layer_thick` from a depth band (finer for shallow lakes);
 #'   \item `max_layer_thick` about 3-5x `min_layer_thick`, on the order of
 #'         `max_depth / 50`;
-#'   \item `max_layers` at least `1.5 * max_depth / min_layer_thick`, with
-#'         head-room, clamped to `[200, 1000]`;
+#'   \item `max_layers` as `max_depth / min_layer_thick` (layers allowed by
+#'         thickness) plus `1 / (2 * min_layer_vol)` (extra layers GLM can
+#'         make by splitting on volume) plus 20 spare, clamped to
+#'         `[101, 1000]`. GLM writes `max_layers` depth slots to `output.nc`
+#'         at every saved step, so a larger value only costs disk and time.
+#'         Below 101 it can change how GLM sets up the initial layers;
 #'   \item `min_layer_vol` about `min_layer_thick * 1%` of the surface area
 #'         (the volume of a `min_layer_thick`-thick layer where the area has
 #'         dropped to ~1% of the surface), capped at `1e-4` of the lake
@@ -278,13 +282,6 @@ make_stg_glm <- function(glm_nml, lakename, bathy, lat, lon, dims_lake, crest,
   max_lt <- min(5 * mlt, max(3 * mlt, max_depth / 50))
   max_lt <- max(max_lt, 1.5 * mlt)
 
-  # >= 1.5 x depth / min_layer_thick, with a per-band floor so a deep lake
-  # is not pegged at its layer cap.
-  band_floor <- if (max_depth < 15) 200 else if (max_depth < 40) 300 else
-    if (max_depth < 100) 400 else 500
-  max_layers <- ceiling(1.5 * max_depth / mlt) + 20
-  max_layers <- as.integer(max(band_floor, min(max_layers, 1000)))
-
   # thickness x 1% of surface area, capped at 1e-4 of the lake volume.
   mlv_m3 <- mlt * 0.01 * surface_area
   if (is.finite(lake_volume) && lake_volume > 0) {
@@ -292,8 +289,17 @@ make_stg_glm <- function(glm_nml, lakename, bathy, lat, lon, dims_lake, crest,
   }
   if (!is.finite(mlv_m3) || mlv_m3 <= 0) mlv_m3 <- 25   # template default (25 m3)
 
+  min_layer_vol <- signif(max(mlv_m3 / 1000, 1e-3), 4)
+
+  # GLM only merges a layer that is below both the minimum thickness and the
+  # minimum volume, and reads min_layer_vol as a fraction of the lake volume
+  # (splitting above 10x that), so both terms can add layers. It aborts if it
+  # runs out; the floor of 101 keeps the initial layering unaffected.
+  max_layers <- ceiling(max_depth / mlt) + ceiling(1 / (2 * min_layer_vol)) + 20
+  max_layers <- as.integer(max(101, min(max_layers, 1000)))
+
   list(min_layer_thick = round(mlt, 3),
        max_layer_thick = round(max_lt, 3),
        max_layers      = max_layers,
-       min_layer_vol   = signif(max(mlv_m3 / 1000, 1e-3), 4))
+       min_layer_vol   = min_layer_vol)
 }

@@ -1,5 +1,11 @@
 # AEME (development version)
 
+## Changes
+
+* GLM builds now write a much smaller `max_layers`: `max_depth / min_layer_thick`, plus
+  `1 / (2 * min_layer_vol)` and 20 spare, within `[101, 1000]` (previously at least 200-500).
+  GLM stores `max_layers` depth slots at every output step, so this shrinks `output.nc`.
+
 ## Bug fixes
 
 * Fixed a regression in 0.4.2 where functions that use the `key_naming` dataset failed with
