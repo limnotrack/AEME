@@ -487,8 +487,10 @@ calc_LKE_tlip <- function(out_list, hyps) {
 #' TLI Secchi depth calculation function
 #' @noRd
 calc_LKE_tlise <- function(out_list, hyps) {
-  secchi <- out_list$LKE_photic
-  calc_tli_secchi(tli_annual(out_list, secchi))
+  if (!check_vars(out_list, "RAD_secchi")) {
+    return(NULL)
+  }
+  calc_tli_secchi(tli_annual(out_list, out_list$RAD_secchi))
 }
 
 #' TLI 3 calculation function
@@ -508,7 +510,7 @@ calc_LKE_tli3 <- function(out_list, hyps) {
 #' TLI 4 calculation function
 #' @noRd
 calc_LKE_tli4 <- function(out_list, hyps) {
-  req_vars <- c("PHY_tchla", "NIT_tn", "PHS_tp", "LKE_photic",
+  req_vars <- c("PHY_tchla", "NIT_tn", "PHS_tp", "RAD_secchi",
                 "LKE_depths", "HYD_epidep")
   if (!check_vars(out_list, req_vars)) {
     return(NULL)
@@ -517,7 +519,7 @@ calc_LKE_tli4 <- function(out_list, hyps) {
     chla   = tli_annual_epi(out_list, "PHY_tchla"),
     tn     = tli_annual_epi(out_list, "NIT_tn"),
     tp     = tli_annual_epi(out_list, "PHS_tp"),
-    secchi = tli_annual(out_list, out_list$LKE_photic)
+    secchi = tli_annual(out_list, out_list$RAD_secchi)
   )
 }
 

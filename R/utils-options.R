@@ -16,6 +16,20 @@
   toset <- !(names(op.AEME) %in% names(op))
   if (any(toset)) options(op.AEME[toset])
 
+  # Several functions read `key_naming` directly. Lazy data is only visible
+  # on the search path once AEME is *attached*, so they fail in a session that
+  # merely loads the namespace (e.g. parallel ensemble workers). Bind it into
+  # the namespace so it is always found.
+  ns <- asNamespace(pkgname)
+  if (!exists("key_naming", envir = ns, inherits = FALSE)) {
+    tryCatch({
+      env <- new.env(parent = emptyenv())
+      utils::data("key_naming", package = pkgname, lib.loc = libname,
+                  envir = env)
+      assign("key_naming", env$key_naming, envir = ns)
+    }, error = function(e) NULL, warning = function(w) NULL)
+  }
+
   invisible()
 }
 

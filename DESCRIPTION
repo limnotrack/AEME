@@ -1,7 +1,7 @@
 Type: Package
 Package: AEME
 Title: Aquatic Ecosystem Model Ensemble
-Version: 0.4.1
+Version: 0.4.2
 Authors@R: c(
     person("Tadhg", "Moore", , "tadhg@limnotrack.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-3834-8868")),
@@ -55,19 +55,20 @@ Suggests:
     arrow,
     bathytools (>= 0.0.0.9000),
     DT,
+    geojsonsf,
     htmltools,
     knitr,
-    ltapi (>= 0.0.0.9000),
+    metscale (>= 0.1.0),
     osmdata,
     rmarkdown,
     testthat (>= 3.0.0),
     tmap
 VignetteBuilder: 
     knitr
-Remotes: 
-    github::limnotrack/aemetools,
+Remotes:  
+    github::limnotrack/aemetools@fa685c7fc0b73fd1d423fdc9cf02e86abfcfd384,
     github::limnotrack/bathytools,
-    github::limnotrack/ltapi
+    github::limnotrack/metscale
 Config/checklist/communities: limnotrack
 Config/checklist/keywords: ecosystem; modelling
 Config/Needs/website:
@@ -77,5 +78,5 @@ Config/testthat/edition: 3
 Encoding: UTF-8
 Language: en-GB
 LazyData: true
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2
 Roxygen: list(markdown = TRUE)

@@ -134,8 +134,8 @@ build_glm <- function(lakename, model_controls, date_range,
   
   crest <- max(hyps[["elev"]])
   
-  # `subdaily` biases the size-scaled layer parameters (min/max_layer_thick,
-  # max_layers, min_layer_vol -- see .glm_layer_params()) toward the stable
+  # `subdaily` biases the size-scaled layer parameters (min/max_layer_thick
+  # and so max_layers -- see .glm_layer_params()) toward the stable
   # end, since GLM's explicit surface heat-flux update oscillates on a thin
   # top layer when it is driven at sub-daily resolution. That thicker
   # minimum layer takes a test ERA5 year from a 80 C surface-temperature
@@ -153,8 +153,7 @@ build_glm <- function(lakename, model_controls, date_range,
                          lon = lon, crest = crest, dims_lake = dims_lake,
                          use_bgc = use_bgc, obs_temp = obs_temp,
                          nml_file = basename(glm_file), sed_params = sed_params,
-                         subdaily = isTRUE(glm_nml[["meteorology"]][["subdaily"]]),
-                         init_depth = init_depth)
+                         subdaily = isTRUE(glm_nml[["meteorology"]][["subdaily"]]))
 
   # Make meteorology file
   make_met_glm(obs_met = met, path_glm = path_glm, use_lw = use_lw)
@@ -258,8 +257,10 @@ build_glm <- function(lakename, model_controls, date_range,
   glm_nml <- initialise_glm(glm_nml = glm_nml, lvl_bottom = 0.1, 
                             init_depth = init_depth, tbl_obs = init_prof,
                             Kw = Kw, model_controls = model_controls,
-                            aed_models = aed_models)
-  
+                            aed_models = aed_models,
+                            po4_ads = use_bgc && glm_po4_adsorption_on(
+                              file.path(path_glm, "aed", "aed.nml")))
+
   if (use_bgc) {
     glm_nml[["wq_setup"]] <- list("wq_lib" = "api",
                                   "wq_nml_file" = "aed/aed.nml",
