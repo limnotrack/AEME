@@ -9,9 +9,11 @@ test_that("key_naming is available inside the namespace without attaching AEME",
   skip_if_not_installed("processx")
 
   src <- normalizePath(testthat::test_path("..", ".."), mustWork = FALSE)
+  # An installed package also has DESCRIPTION and R/, but no .R files there.
+  # covr runs the tests from inside the installed package, so check for them.
   is_source <- file.exists(file.path(src, "DESCRIPTION")) &&
-    dir.exists(file.path(src, "R"))
-  # Under devtools::test() load the source tree; under R CMD check use the
+    length(list.files(file.path(src, "R"), pattern = "\\.[Rr]$")) > 0
+  # Under devtools::test() load the source tree; under R CMD check or covr use the
   # installed copy that is being checked.
   load_code <- if (is_source && requireNamespace("pkgload", quietly = TRUE)) {
     sprintf("pkgload::load_all(%s, attach = FALSE, quiet = TRUE)", deparse(src))
