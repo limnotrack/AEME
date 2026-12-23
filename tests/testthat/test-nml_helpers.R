@@ -692,19 +692,12 @@ test_that("write_aed_param_csv keeps 15 significant figures", {
   expect_identical(y$noisy, 0.3)
 })
 
-test_that("GLM max_layers follows depth and layer thickness", {
-  lp <- AEME:::.glm_layer_params(max_depth = 16, surface_area = 1.5e5,
-                                 lake_volume = 1.1e6)
-  expect_equal(
-    lp$max_layers,
-    ceiling(16 / lp$min_layer_thick) + ceiling(1 / (2 * lp$min_layer_vol)) + 20
-  )
+test_that("GLM layer limits follow depth and layer thickness", {
+  lp <- AEME:::.glm_layer_params(max_depth = 16)
+  expect_equal(lp$min_layer_vol, 0.025)
+  expect_equal(lp$max_layers, ceiling(16 / lp$min_layer_thick) + 40)
 
   # never below 101, where GLM's initial layering would change, or above 1000
-  shallow <- AEME:::.glm_layer_params(2, 1e6, 1e6)
-  expect_equal(shallow$max_layers, 101L)
-  tiny <- AEME:::.glm_layer_params(20, 100, 500)
-  expect_equal(tiny$max_layers, 620L)
-  deep <- AEME:::.glm_layer_params(2000, 1e8, 1e11)
-  expect_equal(deep$max_layers, 1000L)
+  expect_equal(AEME:::.glm_layer_params(2)$max_layers, 101L)
+  expect_equal(AEME:::.glm_layer_params(2000)$max_layers, 1000L)
 })

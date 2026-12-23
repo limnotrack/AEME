@@ -12,6 +12,9 @@
 
 ## Bug fixes
 
+* Fixed GLM-AED runs with `daily_mean = TRUE` failing on load with `variable has 2 dims, but
+  start has 4 entries`. `output_daily.nc` now stores the layer heights `z` with the same
+  axes as GLM's own `output.nc`.
 * Fixed a regression in 0.4.2 where functions that use the `key_naming` dataset failed with
   `object 'key_naming' not found` when AEME was loaded but not attached, e.g. calling
   `AEME::run_aeme()` / `AEME::load_output()` from scripts or parallel/PEST workers without

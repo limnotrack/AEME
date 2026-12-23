@@ -99,3 +99,31 @@ test_that(".output_daily_path derives the companion path", {
                "x/output_daily.nc")
   expect_null(AEME:::.output_daily_path(character(0)))
 })
+
+test_that("the daily companion keeps the layout of GLM's layer heights", {
+  lake_dir <- withr::local_tempdir()
+  dir.create(file.path(lake_dir, "glm_aed", "output"), recursive = TRUE)
+  src <- file.path(lake_dir, "glm_aed", "output", "output.nc")
+
+  # GLM's layout: `z` is both a dimension and a (lon, lat, z, time) variable
+  dims <- list(
+    ncdf4::ncdim_def("lon", "", 1, create_dimvar = FALSE),
+    ncdf4::ncdim_def("lat", "", 1, create_dimvar = FALSE),
+    ncdf4::ncdim_def("z", "", 1:3, create_dimvar = FALSE),
+    ncdf4::ncdim_def("time", "hours since 2020-01-01 00:00:00", 1:48,
+                     unlim = TRUE)
+  )
+  z_var <- ncdf4::ncvar_def("z", "m", dims)
+  nc <- ncdf4::nc_create(src, list(z_var))
+  z <- array(seq_len(3 * 48), dim = c(1, 1, 3, 48))
+  ncdf4::ncvar_put(nc, "z", z)
+  ncdf4::nc_close(nc)
+
+  dst <- AEME:::write_output_daily_nc(lake_dir, "glm_aed")
+  daily <- ncdf4::nc_open(dst)
+  on.exit(ncdf4::nc_close(daily))
+
+  out <- AEME:::.nc_get_time_subset(daily, "z", 1:2)
+  expect_equal(dim(out), c(3, 2))
+  expect_equal(out[, 1], rowMeans(z[1, 1, , 1:24]))
+})

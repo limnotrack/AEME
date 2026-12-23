@@ -55,6 +55,7 @@ Suggests:
     arrow,
     bathytools (>= 0.0.0.9000),
     DT,
+    geojsonsf,
     htmltools,
     knitr,
     osmdata,
@@ -64,7 +65,7 @@ Suggests:
 VignetteBuilder: 
     knitr
 Remotes: 
-    github::limnotrack/aemetools,
+    github::limnotrack/aemetools@fa685c7fc0b73fd1d423fdc9cf02e86abfcfd384,
     github::limnotrack/bathytools
 Config/checklist/communities: limnotrack
 Config/checklist/keywords: ecosystem; modelling

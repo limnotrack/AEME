@@ -115,7 +115,7 @@ bathy_raster <- rasterise_bathy(shoreline = shoreline,
 ```
 
 ```{r hypsograph-from-raster}
-lake_elev <- max(contours$elevation_m)
+lake_elev <- lake(aeme)$elevation # contour depths are relative to the surface
 upd_hyps  <- bathy_to_hypso(bathy_raster) |>
   dplyr::mutate(elev = lake_elev + depth) |> 
   extrap_hyps(z_range = 0.05, ext_elev = 3)
