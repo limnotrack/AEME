@@ -58,15 +58,17 @@ Suggests:
     geojsonsf,
     htmltools,
     knitr,
+    metscale (>= 0.1.0),
     osmdata,
     rmarkdown,
     testthat (>= 3.0.0),
     tmap
 VignetteBuilder: 
     knitr
-Remotes: 
+Remotes:  
     github::limnotrack/aemetools@fa685c7fc0b73fd1d423fdc9cf02e86abfcfd384,
-    github::limnotrack/bathytools
+    github::limnotrack/bathytools,
+    github::limnotrack/metscale
 Config/checklist/communities: limnotrack
 Config/checklist/keywords: ecosystem; modelling
 Config/Needs/website:
