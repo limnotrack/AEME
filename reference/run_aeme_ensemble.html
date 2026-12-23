@@ -45,7 +45,7 @@ if it was not written the check cannot be made and the member is kept."><meta pr
 
     <a class="navbar-brand me-2" href="../index.html">AEME</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@ if it was not written the check cannot be made and the member is kept."><meta pr
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run an ensemble of parameter sets</h1>
-      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/main/R/run_aeme_ensemble.R" class="external-link"><code>R/run_aeme_ensemble.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/dev/R/run_aeme_ensemble.R" class="external-link"><code>R/run_aeme_ensemble.R</code></a></small>
       <div class="d-none name"><code>run_aeme_ensemble.Rd</code></div>
     </div>
 
@@ -165,7 +165,7 @@ not found in <code>aeme</code>.</p></dd>
 <dt id="arg-param-sets">param_sets<a class="anchor" aria-label="anchor" href="#arg-param-sets"></a></dt>
 <dd><p>the parameter sets to run. Either a list of long <code>param</code>
 data.frames, one per member (such as the <code>aeme_param_sets</code> object returned
-by <code>aemetools::pest_posterior_params()</code>), or a single long data.frame with
+by <code><a href="https://limnotrack.com/aemetools/reference/pest_posterior_params.html" class="external-link">aemetools::pest_posterior_params()</a></code>), or a single long data.frame with
 an <code>ensemble</code> column identifying each member. Each member needs the columns
 <code>model</code>, <code>file</code>, <code>name</code> and <code>value</code>, as in <code><a href="parameters.html">parameters()</a></code> (a <code>group</code> and
 <code>index</code> are used where present). Names, or the <code>ensemble</code> ids, are kept as

@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">AEME</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,7 +115,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Simstrat-AED2: The 1-D k-epsilon lake model coupled with AED2</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/main/vignettes/articles/simstrat-aed2.Rmd" class="external-link"><code>vignettes/articles/simstrat-aed2.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/dev/vignettes/articles/simstrat-aed2.Rmd" class="external-link"><code>vignettes/articles/simstrat-aed2.Rmd</code></a></small>
       <div class="d-none name"><code>simstrat-aed2.Rmd</code></div>
     </div>
 
@@ -414,7 +414,7 @@ throughout this vignette.</p>
 #&gt; None                                                                            
 #&gt; Warning message:                                                                
 #&gt; <span style="color: #B58900;">!</span> This <span style="color: #268BD2;">&lt;Aeme&gt;</span> object was built with AEME 0.4.0, but the installed version is    
-#&gt;   0.4.1.                                                                        
+#&gt;   0.4.2.                                                                        
 #&gt; <span style="color: #2AA198;">ℹ</span> Consider rebuilding with `build_aeme()` if you encounter unexpected           
 #&gt;   behaviour.                                                                    
 #&gt; <span style="color: #525252;">This warning is displayed once per session.</span>                                     
@@ -732,7 +732,7 @@ by <code>PHY_tchla</code> above. You can confirm the setting for a built
 lake with:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="../reference/get_lake_dir.html">get_lake_dir</a></span><span class="op">(</span><span class="va">aeme</span>, <span class="va">path</span><span class="op">)</span>, <span class="va">model</span><span class="op">)</span></span>
-<span><span class="va">par</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">sim_dir</span>, <span class="st">"simstrat.par"</span><span class="op">)</span>, simplifyVector <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">par</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">sim_dir</span>, <span class="st">"simstrat.par"</span><span class="op">)</span>, simplifyVector <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">par</span><span class="op">$</span><span class="va">AED2Config</span><span class="op">$</span><span class="va">OutputDiagnosticVars</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p>If you build on top of a lake directory that was created with an

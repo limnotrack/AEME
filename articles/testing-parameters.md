@@ -116,8 +116,8 @@ one call, without touching the `Aeme` object at all.
 out <- run_model_test("glm_aed", path_glm,
                       param_overrides = list(Kw = 0.5),
                       tgt_vars = "HYD_temp")
-#> ℹ GLM-AED running... [2026-11-01 21:31:48]
-#> ✔ GLM-AED running... [2026-11-01 21:31:49] [432ms]
+#> ℹ GLM-AED running... [2026-12-23 20:43:57]
+#> ✔ GLM-AED running... [2026-12-23 20:43:57] [451ms]
 #> 
 ```
 
@@ -183,17 +183,17 @@ results <- lapply(kw_values, function(kw) {
   run_model_test("glm_aed", path_glm, param_overrides = list(Kw = kw),
                  tgt_vars = "HYD_temp")
 })
-#> ℹ GLM-AED running... [2026-11-01 21:31:50]
-#> ✔ GLM-AED running... [2026-11-01 21:31:50] [426ms]
+#> ℹ GLM-AED running... [2026-12-23 20:43:58]
+#> ✔ GLM-AED running... [2026-12-23 20:43:59] [460ms]
 #> 
-#> ℹ GLM-AED running... [2026-11-01 21:31:51]
-#> ✔ GLM-AED running... [2026-11-01 21:31:52] [434ms]
+#> ℹ GLM-AED running... [2026-12-23 20:43:59]
+#> ✔ GLM-AED running... [2026-12-23 20:44:00] [447ms]
 #> 
-#> ℹ GLM-AED running... [2026-11-01 21:31:52]
-#> ✔ GLM-AED running... [2026-11-01 21:31:53] [438ms]
+#> ℹ GLM-AED running... [2026-12-23 20:44:01]
+#> ✔ GLM-AED running... [2026-12-23 20:44:01] [441ms]
 #> 
-#> ℹ GLM-AED running... [2026-11-01 21:31:54]
-#> ✔ GLM-AED running... [2026-11-01 21:31:54] [428ms]
+#> ℹ GLM-AED running... [2026-12-23 20:44:02]
+#> ✔ GLM-AED running... [2026-12-23 20:44:02] [468ms]
 #> 
 names(results) <- paste0("Kw_", kw_values)
 ```
@@ -221,7 +221,7 @@ wrap_plots(plist, ncol = 2, guides = "collect") &
 
 For anything past a handful of candidates – a real sensitivity sweep or
 a calibration – reach for aemetools instead
-([`aemetools::run_aeme_param()`](https://limnotrack.github.io/aemetools/reference/run_aeme_param.html)/[`sa_aeme()`](https://limnotrack.github.io/aemetools/reference/sa_aeme.html)/[`calib_aeme()`](https://limnotrack.github.io/aemetools/reference/calib_aeme.html)),
+([`aemetools::run_aeme_param()`](https://limnotrack.com/aemetools/reference/run_aeme_param.html)/[`sa_aeme()`](https://limnotrack.com/aemetools/reference/sa_aeme.html)/[`calib_aeme()`](https://limnotrack.com/aemetools/reference/calib_aeme.html)),
 which builds on the same idea but works from the full parameter table
 and the `Aeme` object, with proper sampling designs and PEST++
 integration.

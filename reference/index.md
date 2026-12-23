@@ -617,6 +617,9 @@
 - [`pbias()`](https://limnotrack.com/AEME/reference/pbias.md) : Percent
   Bias (PBIAS) fit function
 
+- [`phyto_share_obs()`](https://limnotrack.com/AEME/reference/phyto_share_obs.md)
+  : Phytoplankton share observations in AEME format
+
 - [`plot(`*`<Aeme>`*`)`](https://limnotrack.com/AEME/reference/plot-Aeme-method.md)
   : Plot method for Aeme objects
 
@@ -696,6 +699,10 @@
 
 - [`plot_phytos()`](https://limnotrack.com/AEME/reference/plot_phytos.md)
   : Plot phytoplankton variables
+
+- [`plot_phyto_limitation()`](https://limnotrack.com/AEME/reference/plot_phyto_limitation.md)
+  : Plot phytoplankton growth and its limitation factors in depth and
+  time
 
 - [`plot_resid()`](https://limnotrack.com/AEME/reference/plot_resid.md)
   : Plot model residuals

@@ -71,9 +71,10 @@ run_aeme_ensemble(
 
   the parameter sets to run. Either a list of long `param` data.frames,
   one per member (such as the `aeme_param_sets` object returned by
-  `aemetools::pest_posterior_params()`), or a single long data.frame
-  with an `ensemble` column identifying each member. Each member needs
-  the columns `model`, `file`, `name` and `value`, as in
+  [`aemetools::pest_posterior_params()`](https://limnotrack.com/aemetools/reference/pest_posterior_params.html)),
+  or a single long data.frame with an `ensemble` column identifying each
+  member. Each member needs the columns `model`, `file`, `name` and
+  `value`, as in
   [`parameters()`](https://limnotrack.com/AEME/reference/parameters.md)
   (a `group` and `index` are used where present). Names, or the
   `ensemble` ids, are kept as the member labels.

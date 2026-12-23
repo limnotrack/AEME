@@ -89,7 +89,7 @@ clear alpine water to a bloom; for this lake we narrow it:
 param$max[param$name == "light/Kw"] <- 1.5
 aeme <- add_param(aeme, param)
 #> Warning: ! This <Aeme> object was built with AEME 0.4.0, but the installed version is
-#>   0.4.1.
+#>   0.4.2.
 #> ℹ Consider rebuilding with `build_aeme()` if you encounter unexpected
 #>   behaviour.
 #> This warning is displayed once per session.
@@ -364,8 +364,8 @@ The most useful thing to supply is the **posterior ensemble** from a
 a single “best” parameter set: it returns a whole ensemble of parameter
 vectors, each of which fits the observations, and the spread among them
 reflects how well the data constrain each parameter.
-`aemetools::pest_posterior_params()` turns that ensemble into a
-`param_sets` list that
+[`aemetools::pest_posterior_params()`](https://limnotrack.com/aemetools/reference/pest_posterior_params.html)
+turns that ensemble into a `param_sets` list that
 [`run_aeme_ensemble()`](https://limnotrack.com/AEME/reference/run_aeme_ensemble.md)
 can run directly.
 

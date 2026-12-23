@@ -90,15 +90,17 @@ list_glm_versions()
 #> ⠙ 4 items, page 1 | 3ms
 #>    package_release      os glm_version
 #> 2           v0.4.1   linux       4.0.0
-#> 6           v0.4.0   linux       4.0.0
+#> 8           v0.4.0   linux       4.0.0
 #> 4           v0.4.1   macos       4.0.0
-#> 8           v0.4.0   macos       4.0.0
-#> 10          v0.4.0 windows       4.0.0
+#> 10          v0.4.0   macos       4.0.0
+#> 6           v0.4.1 windows       4.0.0
+#> 12          v0.4.0 windows       4.0.0
 #> 1           v0.4.1   linux      4.0.0+
-#> 5           v0.4.0   linux      4.0.0+
+#> 7           v0.4.0   linux      4.0.0+
 #> 3           v0.4.1   macos      4.0.0+
-#> 7           v0.4.0   macos      4.0.0+
-#> 9           v0.4.0 windows      4.0.0+
+#> 9           v0.4.0   macos      4.0.0+
+#> 5           v0.4.1 windows      4.0.0+
+#> 11          v0.4.0 windows      4.0.0+
 ```
 
 ``` r

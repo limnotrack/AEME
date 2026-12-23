@@ -195,7 +195,7 @@ aeme
     #> None                                                                            
     #> Warning message:                                                                
     #> ! This <Aeme> object was built with AEME 0.4.0, but the installed version is    
-    #>   0.4.1.                                                                        
+    #>   0.4.2.                                                                        
     #> ℹ Consider rebuilding with `build_aeme()` if you encounter unexpected           
     #>   behaviour.                                                                    
     #> This warning is displayed once per session.                                     
@@ -1057,7 +1057,7 @@ size_mb <- function(x) {
 c(default = size_mb(aeme), all_sediment = size_mb(aeme_extra),
   selected = size_mb(aeme_sel))
 #>      default all_sediment     selected 
-#>     "3.3 Mb"     "3.8 Mb"     "3.4 Mb"
+#>     "2.9 Mb"     "3.3 Mb"     "2.9 Mb"
 ```
 
 The standard output is identical whatever is requested. Only the extras
@@ -1131,38 +1131,38 @@ skill <- assess_aeme(aeme = aeme, model = model)
 skill
 #>      Model           name_text   var_aeme      bias      mae     rmse   nmae
 #> 1  GLM-AED Dissolved organic C    CAR_doc -2.66e+00 2.66e+00 2.71e+00 0.9800
-#> 2  GLM-AED    Dissolved oxygen    CHM_oxy  1.07e+00 1.21e+00 1.86e+00 0.1760
-#> 3  GLM-AED      Oxycline depth CHM_oxycln  1.95e+00 1.95e+00 2.27e+00 0.2170
+#> 2  GLM-AED    Dissolved oxygen    CHM_oxy  1.08e+00 1.22e+00 1.88e+00 0.1770
+#> 3  GLM-AED      Oxycline depth CHM_oxycln  1.90e+00 1.90e+00 2.20e+00 0.2110
 #> 4  GLM-AED            Salinity   CHM_salt -1.17e-01 1.17e-01 1.17e-01 1.0000
 #> 5  GLM-AED          Stratified  HYD_strat  0.00e+00 2.00e-01 4.47e-01 0.2860
-#> 6  GLM-AED   Water temperature   HYD_temp -2.46e-01 8.52e-01 1.15e+00 0.0473
-#> 7  GLM-AED   Thermocline depth HYD_thmcln -2.60e+00 3.27e+00 4.62e+00 0.3410
+#> 6  GLM-AED   Water temperature   HYD_temp -2.22e-01 8.46e-01 1.14e+00 0.0470
+#> 7  GLM-AED   Thermocline depth HYD_thmcln -2.63e+00 3.30e+00 4.66e+00 0.3430
 #> 8  GLM-AED         Water level LKE_lvlwtr  1.18e-01 1.58e-01 1.88e-01 0.0067
 #> 9  GLM-AED              Volume    LKE_vol  1.77e+04 2.37e+04 2.82e+04 0.0217
-#> 10 GLM-AED Ammoniacal nitrogen    NIT_amm  7.38e-03 1.36e-02 2.76e-02 1.1600
-#> 11 GLM-AED             Nitrate    NIT_nit  2.85e-03 2.85e-03 4.28e-03 1.7800
-#> 12 GLM-AED      Total nitrogen     NIT_tn -7.45e-02 7.45e-02 8.21e-02 0.3930
-#> 13 GLM-AED           Phosphate    PHS_frp -1.18e-03 1.26e-03 1.48e-03 0.6970
-#> 14 GLM-AED    Total phosphorus     PHS_tp -3.44e-03 4.16e-03 5.45e-03 0.3680
-#> 15 GLM-AED       Cyanobacteria  PHY_cyano  5.80e-02 1.14e-01 1.93e-01 3.0400
-#> 16 GLM-AED Total chlorophyll a  PHY_tchla  5.90e+00 7.10e+00 9.16e+00 0.9830
-#>          nse    kge     d2      r      rs       B   n obs_na sim_na
-#> 1   -32.1000 -0.817 0.2140 -0.216 -0.5630 0.00137  10      0      0
-#> 2     0.6600  0.707 0.8920  0.885  0.9120 0.58500 125      0      0
-#> 3    -0.3570  0.667 0.7350  0.805  0.7430 0.27500   8      0      0
-#> 4  -329.0000     NA 0.0827     NA      NA 0.00000 125      0      0
-#> 5     0.0476  0.524 0.7520  0.524  0.5240 0.14100  10      0      0
-#> 6     0.8630  0.922 0.9670  0.939  0.9260 0.77500 125      0      0
-#> 7    -1.4500  0.268 0.6280  0.502  0.4160 0.07310  10      0      0
-#> 8    -9.2800 -0.802 0.4360  0.366  0.3170 0.01190   8      0      0
-#> 9    -9.2200 -0.788 0.4360  0.365  0.3170 0.01190   8      0      0
-#> 10   -1.0500 -0.105 0.7170  0.684  0.5970 0.15300  20      0      0
-#> 11   -3.7700 -1.040 0.4880  0.483  0.4470 0.04040  20      0      0
-#> 12   -8.2200  0.190 0.3750  0.587  0.3270 0.03370  20      0      0
-#> 13   -1.8800  0.195 0.6200  0.583  0.4820 0.08750  20      0      0
-#> 14   -0.0781  0.277 0.5970  0.610  0.4180 0.17900  20      0      0
-#> 15  -11.5000 -1.810 0.0411 -0.216 -0.0975 0.00347  10      0      0
-#> 16   -6.7500 -0.654 0.3030 -0.309 -0.2240 0.01090  10      0      0
+#> 10 GLM-AED Ammoniacal nitrogen    NIT_amm  6.75e-03 1.32e-02 2.61e-02 1.1200
+#> 11 GLM-AED             Nitrate    NIT_nit  2.61e-03 2.70e-03 4.43e-03 1.6900
+#> 12 GLM-AED      Total nitrogen     NIT_tn -7.79e-02 7.79e-02 8.46e-02 0.4110
+#> 13 GLM-AED           Phosphate    PHS_frp -1.26e-03 1.35e-03 1.54e-03 0.7500
+#> 14 GLM-AED    Total phosphorus     PHS_tp -3.80e-03 4.41e-03 5.70e-03 0.3900
+#> 15 GLM-AED       Cyanobacteria  PHY_cyano  2.83e-02 8.41e-02 1.32e-01 2.2400
+#> 16 GLM-AED Total chlorophyll a  PHY_tchla  4.69e+00 5.66e+00 8.42e+00 0.7820
+#>          nse      kge     d2      r      rs       B   n obs_na sim_na
+#> 1   -32.1000 -0.81000 0.2140 -0.210 -0.4940 0.00129  10      0      0
+#> 2     0.6520  0.70600 0.8900  0.881  0.9160 0.57500 125      0      0
+#> 3    -0.2790  0.67600 0.7450  0.820  0.7190 0.29500   8      0      0
+#> 4  -329.0000       NA 0.0827     NA      NA 0.00000 125      0      0
+#> 5     0.0476  0.52400 0.7520  0.524  0.5240 0.14100  10      0      0
+#> 6     0.8650  0.92200 0.9670  0.939  0.9270 0.77700 125      0      0
+#> 7    -1.4900  0.26000 0.6230  0.496  0.3660 0.07060  10      0      0
+#> 8    -9.2800 -0.80000 0.4360  0.366  0.3170 0.01190   8      0      0
+#> 9    -9.2100 -0.78600 0.4360  0.365  0.3170 0.01190   8      0      0
+#> 10   -0.8450 -0.00812 0.7280  0.678  0.5960 0.16200  20      0      0
+#> 11   -4.1100 -0.98700 0.4190  0.364  0.4840 0.02160  20      0      0
+#> 12   -8.7800  0.23200 0.3570  0.592  0.3480 0.03250  20      0      0
+#> 13   -2.1400  0.15600 0.5900  0.556  0.5270 0.07450  20      0      0
+#> 14   -0.1830  0.24200 0.5720  0.607  0.4070 0.16900  20      0      0
+#> 15   -4.8900 -0.71600 0.0836 -0.224 -0.0975 0.00730  10      0      0
+#> 16   -5.5500 -0.52700 0.3460 -0.200 -0.2000 0.00531  10      0      0
 ```
 
 ------------------------------------------------------------------------

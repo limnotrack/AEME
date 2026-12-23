@@ -1,7 +1,7 @@
 &glm_setup
    sim_name = 'RotoruaV4Simulation'
-   max_layers = 300
-   min_layer_vol = 0.1104
+   max_layers = 131
+   min_layer_vol = 0.025
    min_layer_thick = 0.2
    max_layer_thick = 0.6
    density_model = 1
@@ -21,7 +21,7 @@
 &morphometry
    lake_name = 'wainamu'
    latitude = -36.8898
-   longitude = 174.469
+   longitude = 174.46898
    base_elev = 10.57
    crest_elev = 23.64
    bsn_len = 444.7

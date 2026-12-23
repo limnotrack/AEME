@@ -15,7 +15,9 @@ inflow_param(
   min = 0.5,
   max = 2,
   model = c("dy_cd", "glm_aed", "gotm_wet", "simstrat_aed2", "simstrat_aed"),
-  constant = FALSE
+  constant = FALSE,
+  inflow = NULL,
+  exclude = NULL
 )
 ```
 
@@ -42,6 +44,19 @@ inflow_param(
   logical; `TRUE` for constants (`inf_const`), `FALSE` (default) for
   multipliers (`inf`).
 
+- inflow:
+
+  character; ids of the inflows the rows apply to (names of
+  `inflows(aeme)$data`). Default `NULL` applies them to every inflow
+  that has the variable.
+
+- exclude:
+
+  character; ids of inflows the rows must leave unchanged, e.g.
+  `"outflow_inflow"` so that a catchment multiplier does not rescale the
+  simulated outflow of an upstream lake. Use `inflow` or `exclude`, not
+  both.
+
 ## Value
 
 data.frame with the columns of
@@ -57,6 +72,10 @@ concentration unchanged. These rows change the concentration
 independently. Constants are in the units of the inflow data held in the
 Aeme object (e.g. g/m3 for `CAR_doc`); unit conversions to each model
 happen afterwards.
+
+The selection is stored in the `group` column as `"only:<id>+<id>"` or
+`"except:<id>+<id>"`, so rows for the same variable in different inflows
+stay distinct parameters.
 
 ## See also
 
@@ -80,6 +99,14 @@ inflow_param("CAR_doc", value = 5, min = 1, max = 15, model = "glm_aed",
 #>   model   file      name    value   min   max group index
 #>   <chr>   <chr>     <chr>   <dbl> <dbl> <dbl> <chr> <dbl>
 #> 1 glm_aed inf_const CAR_doc     5     1    15 NA       NA
+
+# Scale catchment nitrate but leave an upstream lake's outflow unchanged
+inflow_param("NIT_nit", value = 1, min = 0.2, max = 5, model = "glm_aed",
+             exclude = "outflow_inflow")
+#> # A tibble: 1 × 8
+#>   model   file  name    value   min   max group                 index
+#>   <chr>   <chr> <chr>   <dbl> <dbl> <dbl> <chr>                 <dbl>
+#> 1 glm_aed inf   NIT_nit     1   0.2     5 except:outflow_inflow    NA
 
 if (FALSE) { # \dontrun{
 # Run GLM-AED with the DOC in the inflows doubled and compare with the

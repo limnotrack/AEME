@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">AEME</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,11 +64,74 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/limnotrack/AEME/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/limnotrack/AEME/blob/dev/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="aeme-development-version">AEME (development version)<a class="anchor" aria-label="anchor" href="#aeme-development-version"></a></h2>
+<div class="section level3">
+<h3 id="changes-development-version">Changes<a class="anchor" aria-label="anchor" href="#changes-development-version"></a></h3>
+<ul><li>GLM builds now write a much smaller <code>max_layers</code>: <code>max_depth / min_layer_thick + 40</code>, within <code>[101, 1000]</code> (previously at least 200-500). GLM stores <code>max_layers</code> depth slots at every output step, so this shrinks <code>output.nc</code>.</li>
+<li>GLM builds now set <code>min_layer_vol = 0.025</code> instead of scaling it with lake size. GLM reads it as a fraction of the lake volume, not a volume in thousands of m3, so the scaled values made small lakes split into extra layers. Lakes that were given 0.025 or more are unaffected; results for smaller lakes change slightly.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>Fixed GLM-AED runs with <code>daily_mean = TRUE</code> failing on load with <code>variable has 2 dims, but start has 4 entries</code>. <code>output_daily.nc</code> now stores the layer heights <code>z</code> with the same axes as GLM’s own <code>output.nc</code>.</li>
+<li>Fixed a regression in 0.4.2 where functions that use the <code>key_naming</code> dataset failed with <code>object 'key_naming' not found</code> when AEME was loaded but not attached, e.g. calling <code><a href="../reference/run_aeme.html">AEME::run_aeme()</a></code> / <code><a href="../reference/load_output.html">AEME::load_output()</a></code> from scripts or parallel/PEST workers without <code><a href="https://github.com/limnotrack/AEME" class="external-link">library(AEME)</a></code>. 0.4.2 removed the per-function <code>data("key_naming")</code> calls; <code>key_naming</code> is now bound into the package namespace in <code>.onLoad()</code>. Added a regression test that runs in a fresh, unattached R session.</li>
+<li>The default <code>aed.nml</code> (<code>inst/extdata/aed/aed.nml</code>) had the <code>aed_phytoplankton</code> <code>n1_uptake_target_variable</code> / <code>n2_uptake_target_variable</code> swapped (<code>NIT_amm</code> / <code>NIT_nit</code>). Newer GLM-AED builds stop at start-up with “n1/n2_uptake_target_variable are switched”; older builds crashed with an access violation. They are now <code>NIT_nit</code> (n1) and <code>NIT_amm</code> (n2).</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.2" id="aeme-042">AEME 0.4.2<a class="anchor" aria-label="anchor" href="#aeme-042"></a></h2>
+<div class="section level3">
+<h3 id="documentation-0-4-2">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-4-2"></a></h3>
+<ul><li>Expanded the Introduction to AEME vignette (model details, ensemble approach, cross-references), comprehensively updated the AEME Inputs vignette (S4 object structure and input requirements), and extended the Set up AEME for a new lake vignette (cross-references, troubleshooting, next steps).</li>
+<li>New article: Lake Rotoehu water balance and evaporation (<code>vignettes/articles/rotoehu-water-balance.Rmd</code>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="numeric-precision-in-glm-aed-files-0-4-2">Numeric precision in GLM-AED files<a class="anchor" aria-label="anchor" href="#numeric-precision-in-glm-aed-files-0-4-2"></a></h3>
+<ul><li>
+<code><a href="../reference/read_aed_param_csv.html">write_aed_param_csv()</a></code> now writes AED parameter values with 15 significant figures (previously 6), so calibrated values are no longer truncated on write.</li>
+<li>nml files written by <code><a href="../reference/write_nml.html">write_nml()</a></code> / <code><a href="../reference/print.nml.html">print.nml()</a></code> now write numeric values with up to 15 significant figures. Previously <code><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat()</a></code>/<code><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste()</a></code> truncated them to R’s default of 7, which discarded precision from parameters set via <code><a href="../reference/set_nml.html">set_nml()</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="phytoplankton-group-shares-0-4-2">Phytoplankton group shares<a class="anchor" aria-label="anchor" href="#phytoplankton-group-shares-0-4-2"></a></h3>
+<ul><li>Nine new derived output variables give the share of total phytoplankton made up by cyanobacteria, green algae and diatoms: <code>PHY_cyano_shr</code>, <code>PHY_green_shr</code> and <code>PHY_diatom_shr</code> (daily), <code>*_shrm</code> (monthly) and <code>*_shrs</code> (seasonal; summer is December to February). The monthly and seasonal shares are the sum of the group over the period divided by the sum of the total, held on every day of the period (as for the annual TLI). The share is taken over the epilimnion, or over the layers shallower than <code>options(AEME.phyto_share_depth = )</code> metres, for example 8 to match a 0 to 8 m integrated sample. Enable them with <code>set_vars_sim(model_controls, "PHY_cyano_shrm")</code>, or request them in <code>vars_sim</code> of a calibration.</li>
+<li>New <code><a href="../reference/phyto_share_obs.html">phyto_share_obs()</a></code> converts sample shares (for example the share of biovolume from phytoplankton counts) to observations of these variables at daily, monthly and seasonal resolution, with an uncertainty (<code>sd</code>) for weighting, ready for <code><a href="../reference/add_obs.html">add_obs()</a></code> and for calibration with <code>aemetools</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="simulated-secchi-depth-0-4-2">Simulated Secchi depth<a class="anchor" aria-label="anchor" href="#simulated-secchi-depth-0-4-2"></a></h3>
+<ul><li>
+<code>RAD_secchi</code> is now a derived output variable, so it can be compared with (and calibrated against) observed Secchi depth. It is <code>secchi_coef / Kd</code>, where Kd comes from the model’s <code>LKE_efold</code> (GLM, GOTM; Kd = 1 / efold) or else the extinction coefficient <code>RAD_extc</code> (DYRESM, Simstrat), and the result is capped at the lake depth. The coefficient defaults to 1.7 (Poole &amp; Atkins, as in <code><a href="../reference/suggest_kw_regime.html">suggest_kw_regime()</a></code>); change it with <code>options(AEME.secchi_coef = )</code>. Enable it with <code>set_vars_sim(model_controls, "RAD_secchi")</code>.</li>
+<li>
+<code>LKE_tlise</code> and <code>LKE_tli4</code> now use simulated <code>RAD_secchi</code> as the Secchi depth. They previously used <code>LKE_photic</code> (the 1% light depth, ~2.7x deeper than Secchi), which biased the TLI Secchi term.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="glm-aed-initial-water-quality-values-0-4-2">GLM-AED initial water-quality values<a class="anchor" aria-label="anchor" href="#glm-aed-initial-water-quality-values-0-4-2"></a></h3>
+<ul><li>
+<code>PHS_pip</code> (<code>PHS_frp_ads</code> in GLM-AED) is now initialised through <code>&amp;init_profiles</code> <code>wq_names</code> / <code>wq_init_vals</code> when <code>simPO4Adsorption</code> is on in <code>aed_phosphorus</code> (tested: GLM accepts it and honours the value, partitioning it with <code>PHS_frp</code>). It is still left out when adsorption is off, as GLM aborts on it then. Applies to <code><a href="../reference/build_aeme.html">build_aeme()</a></code> and <code><a href="../reference/set_glm_aed_models.html">set_glm_aed_models()</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="calibrate-inflow-variables-0-4-2">Calibrate inflow variables<a class="anchor" aria-label="anchor" href="#calibrate-inflow-variables-0-4-2"></a></h3>
+<ul><li>
+<code><a href="../reference/inflow_param.html">inflow_param()</a></code> gains <code>inflow</code> and <code>exclude</code> to restrict a row to, or keep it off, named inflows (stored in <code>group</code> as <code>"only:&lt;id&gt;+&lt;id&gt;"</code> / <code>"except:&lt;id&gt;+&lt;id&gt;"</code>). Without them a row still acts on every inflow that has the variable, which for a downstream lake includes the upstream lake’s simulated outflow (<code>outflow_inflow</code>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="total-phosphorus-includes-adsorbed-phosphate-0-4-2">Total phosphorus includes adsorbed phosphate<a class="anchor" aria-label="anchor" href="#total-phosphorus-includes-adsorbed-phosphate-0-4-2"></a></h3>
+<ul><li>The GLM-AED <code>aed_totals</code> TP list now includes <code>PHS_frp_ads</code> when <code>simPO4Adsorption</code> is on in <code>aed_phosphorus</code>. Adsorbed phosphate is particulate phosphorus in the water, so <code>PHS_tp</code> was too low wherever adsorption was simulated.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="plot_phyto_limitation-0-4-2"><code>plot_phyto_limitation()</code><a class="anchor" aria-label="anchor" href="#plot_phyto_limitation-0-4-2"></a></h3>
+<ul><li>New <code><a href="../reference/plot_phyto_limitation.html">plot_phyto_limitation()</a></code> reads GLM-AED output with <code><a href="../reference/read_model_outputs.html">read_model_outputs()</a></code> and draws depth-time contours of each phytoplankton group’s GPP, <code>fT</code> and growth-limitation factors (<code>fI</code>, <code>fNit</code>, <code>fPho</code>, <code>fSil</code>), plus a map of the most limiting factor. A seasonal summary of the share of days each factor limits growth near the surface is attached as <code>attr(, "summary")</code>. Needs AED diagnostic output (<code>diag_level = 10</code>).</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.1" id="aeme-041">AEME 0.4.1<a class="anchor" aria-label="anchor" href="#aeme-041"></a></h2>
+<div class="section level3">
+<h3 id="fixes-0-4-1">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-4-1"></a></h3>
+<ul><li>
+<code>key_naming</code> is now bound into the package namespace on load, so functions that read it directly (e.g. <code><a href="../reference/lookup_aeme_vars.html">lookup_aeme_vars()</a></code>) work when AEME is loaded but not attached. This fixed parallel <code><a href="../reference/run_aeme_ensemble.html">run_aeme_ensemble()</a></code> workers, which all failed with “object ‘key_naming’ not found”.</li>
+</ul></div>
 <div class="section level3">
 <h3 id="inflow-silica-units-0-4-1">Inflow silica units<a class="anchor" aria-label="anchor" href="#inflow-silica-units-0-4-1"></a></h3>
 <ul><li>
@@ -101,7 +164,7 @@
 <li>The diagram is also embedded in the GLM-AED article via a self-contained iframe (<code>srcdoc</code>), so its styling does not affect the article.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="fixes-0-4-1">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-4-1"></a></h3>
+<h3 id="fixes-0-4-1-1">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-4-1-1"></a></h3>
 <ul><li>
 <code>run_aeme(ens_n = )</code> with a number other than 1 now adds (or replaces) that ensemble member instead of discarding the existing output; <code>ens_n = 1</code> still starts from empty output.</li>
 <li>

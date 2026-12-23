@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">AEME</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,7 +106,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Initial conditions, uncertainty and spin-up</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/main/vignettes/articles/initial-conditions-and-spin-up.Rmd" class="external-link"><code>vignettes/articles/initial-conditions-and-spin-up.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/dev/vignettes/articles/initial-conditions-and-spin-up.Rmd" class="external-link"><code>vignettes/articles/initial-conditions-and-spin-up.Rmd</code></a></small>
       <div class="d-none name"><code>initial-conditions-and-spin-up.Rmd</code></div>
     </div>
 
@@ -606,11 +606,11 @@ tolerance.</p>
 <span><span class="co">#&gt;   value.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Check raw data or unit conversion for this variable.</span></span>
 <span><span class="va">res_bgc</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="co">#&gt;   spin_up     var       spread drift   spread_cv drift_cv</span></span>
-<span><span class="co">#&gt; 1     365 CHM_oxy 1.626384e-02     0 0.001577701        0</span></span>
-<span><span class="co">#&gt; 2     365 NIT_amm 6.259502e-05     0 0.019009885        0</span></span>
-<span><span class="co">#&gt; 3     365 NIT_nit 3.235052e-05     0 0.023964097        0</span></span>
-<span><span class="co">#&gt; 4     365 PHS_frp 0.000000e+00     0 0.000000000        0</span></span>
+<span><span class="co">#&gt;   spin_up     var       spread drift    spread_cv drift_cv</span></span>
+<span><span class="co">#&gt; 1     365 CHM_oxy 2.147898e-03     0 0.0001998912        0</span></span>
+<span><span class="co">#&gt; 2     365 NIT_amm 4.123930e-06     0 0.0027329923        0</span></span>
+<span><span class="co">#&gt; 3     365 NIT_nit 8.247861e-06     0 0.0039720233        0</span></span>
+<span><span class="co">#&gt; 4     365 PHS_frp 0.000000e+00     0 0.0000000000        0</span></span>
 <span><span class="va">res_bgc</span><span class="op">$</span><span class="va">recommended</span></span>
 <span><span class="co">#&gt; CHM_oxy PHS_frp NIT_nit NIT_amm overall </span></span>
 <span><span class="co">#&gt;     365     365     365     365     365</span></span></code></pre></div>
@@ -714,8 +714,8 @@ covers <code>start - spin_up</code> through <code>stop</code>, or
 <p><code><a href="../reference/assess_spin_up.html">assess_spin_up()</a></code> perturbs only the initial state. It is
 not a full uncertainty or sensitivity analysis – for forcing and
 parameter sensitivity see <code>vignette("testing-parameters")</code>
-and the <code>aemetools</code> package (<code>run_aeme_param()</code>,
-<code>sa_aeme()</code>, <code>calib_aeme()</code>). To propagate
+and the <code>aemetools</code> package (<code><a href="https://limnotrack.com/aemetools/reference/run_aeme_param.html" class="external-link">run_aeme_param()</a></code>,
+<code><a href="https://limnotrack.com/aemetools/reference/sa_aeme.html" class="external-link">sa_aeme()</a></code>, <code><a href="https://limnotrack.com/aemetools/reference/calib_aeme.html" class="external-link">calib_aeme()</a></code>). To propagate
 parameter uncertainty through the model as an ensemble, see
 <code>vignette("parameter-uncertainty")</code>.</p>
 </div>

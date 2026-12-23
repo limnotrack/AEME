@@ -118,11 +118,11 @@ aeme <- build_aeme(path = path, aeme = aeme, model = model,
 # Run models
 aeme <- run_aeme(aeme = aeme, model = model, verbose = FALSE,
 path = path, model_controls = model_controls)
-#> ℹ Running models... (Have you tried parallelizing?) [2026-11-01 20:57:32]
-#> ℹ GLM-AED running... [2026-11-01 20:57:32]
-#> ✔ GLM-AED running... [2026-11-01 20:57:35] [2.9s]
+#> ℹ Running models... (Have you tried parallelizing?) [2026-12-23 20:14:54]
+#> ℹ GLM-AED running... [2026-12-23 20:14:54]
+#> ✔ GLM-AED running... [2026-12-23 20:14:56] [2.4s]
 #> 
-#> ✔ Model run complete! [2026-11-01 20:57:35]
+#> ✔ Model run complete! [2026-12-23 20:14:56]
 get_output_vars(aeme, model)
 #>     Water temperature     Thermocline depth      Dissolved oxygen 
 #>            "HYD_temp"          "HYD_thmcln"             "CHM_oxy" 

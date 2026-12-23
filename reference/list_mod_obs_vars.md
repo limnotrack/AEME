@@ -94,10 +94,10 @@ aeme <- build_aeme(path = path, aeme = aeme, model = model,
 aeme <- run_aeme(aeme = aeme, model = model, verbose = FALSE,
 path = path, model_controls = model_controls,
 parallel = TRUE, ncores = 2L)
-#> ℹ Running models in parallel... [2026-11-01 20:58:16]
-#> ✔ Model run complete! [2026-11-01 20:58:19]
-#> ℹ Reading models in parallel...[2026-11-01 20:58:19]
-#> ✔ Model reading complete! [2026-11-01 20:58:20]
+#> ℹ Running models in parallel... [2026-12-23 20:15:24]
+#> ✔ Model run complete! [2026-12-23 20:15:26]
+#> ℹ Reading models in parallel...[2026-12-23 20:15:26]
+#> ✔ Model reading complete! [2026-12-23 20:15:27]
 aeme |> 
   list_mod_obs_vars()
 #>       Cyanobacteria    Dissolved oxygen            Salinity   Water temperature 

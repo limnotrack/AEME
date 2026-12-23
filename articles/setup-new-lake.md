@@ -1,8 +1,14 @@
 # Set up AEME for a new lake
 
-Setting up the Aquatic Ecosystem Model Ensemble is straight forward and
+Setting up the Aquatic Ecosystem Model Ensemble is straightforward and
 can be done in a few steps. This vignette will guide you through the
 process of setting up the model for a lake in New Zealand.
+
+This is a **practical tutorial** focused on workflow. For detailed
+information on the AEME models and ensemble approach, see [Introduction
+to AEME](https://limnotrack.com/AEME/articles/intro-aeme.md). For
+comprehensive reference on inputs and the S4 structure, see [AEME
+Inputs](https://limnotrack.com/AEME/articles/aeme-inputs.md).
 
 ``` r
 
@@ -15,9 +21,6 @@ library(AEME)
 library(sf) # For spatial data
 #> Linking to GEOS 3.14.1, GDAL 3.12.1, PROJ 9.7.1; sf_use_s2() is TRUE
 library(tmap) # For mapping
-#> Registered S3 method overwritten by 'stars':
-#>   method                  from
-#>   st_interpolate_aw.stars sf
 tmap_mode("view") # Set tmap mode to interactive view model
 #> ℹ tmap modes "plot" - "view"
 #> ℹ toggle with `tmap::ttm()`
@@ -29,6 +32,9 @@ tmap_options(basemap.server = "OpenStreetMap") # Set the basemap to OpenStreetMa
 
 The first step is to define the lake data. This includes the location of
 the lake, the depth and area of the lake, and the elevation of the lake.
+See [Lake
+Slot](https://limnotrack.com/AEME/articles/aeme-inputs.html#lake-slot)
+for complete field requirements.
 
 ``` r
 
@@ -141,13 +147,13 @@ metres above sea level.
 key <- Sys.getenv("LINZ_KEY")
 elevation <- aemetools::get_dem_value(lat = lat, lon = lon, key = key)
 elevation # in metres above sea level
-#> [1] 29
+#> [1] 23.296
 ```
 
 ``` r
 
 elevation
-#> [1] 29
+#> [1] 23.296
 ```
 
 We will now create a list of the lake data. This will be used to
@@ -169,8 +175,9 @@ lake <- list(
 
 ## Time data
 
-The time data is required for the model. This includes the start and
-stop times for the model run.
+The time data defines the simulation period. See [Time
+Slot](https://limnotrack.com/AEME/articles/aeme-inputs.html#time-slot)
+for details on date formats and spin-up configuration.
 
 ``` r
 
@@ -186,6 +193,11 @@ time <- list(
 
 ## Input data
 
+The AEME `input` slot requires meteorological data, a hypsograph, and
+the light extinction coefficient. See [Input
+Slot](https://limnotrack.com/AEME/articles/aeme-inputs.html#input-slot)
+for detailed requirements.
+
 ### Meteorological data
 
 #### Download ERA5 data
@@ -198,9 +210,28 @@ the world. However, its date range is only from 1900-2021.
 
 # Get ERA5 meteorological data
 met <- aemetools::get_era5_isimip_point(lat = lat, lon = lon, years = 2020:2021)
-#> INFO [2026-11-01 21:29:16] job submitted
-#> INFO [2026-11-01 21:29:16] downloading
-#> INFO [2026-11-01 21:29:18] extracting
+#> Warning: `get_era5_isimip_point()` was deprecated in aemetools 0.3.0.9000.
+#> ℹ Please use `metscale::download_era5_isimip_point()` instead.
+#> This warning is displayed once per session.
+#> Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+#> generated.
+#> ℹ Submitting job to ISIMIP server (14 files requested)
+#> ✔ Job submitted in 1s | id=a36662696a0a74734857e19d532b0b13caacd710 | status=finished
+#> ✔ Server finished preparing 14 files in 0s
+#> ℹ Downloading isimip-download-a36662696a0a74734857e19d532b0b13caacd710.zip
+#> ✔ Downloaded 2.1 MB in 2s (0.9 MB/s)
+#> ℹ Extracting archive to C:\Users\RUNNER~1\AppData\Local\Temp\RtmpA3MsMu/isimip-download-a36662696a0a74734857e19d532b0b13caacd710
+#> ✔ Extracted 14 files in 0s
+#> ℹ Reading 7 variables from NetCDF files
+#> ℹ   tas: 2 files, 4018 records (1s)
+#> ℹ   pr: 2 files, 4018 records (1s)
+#> ℹ   sfcwind: 2 files, 4018 records (1s)
+#> ℹ   rsds: 2 files, 4018 records (1s)
+#> ℹ   ps: 2 files, 4018 records (1s)
+#> ℹ   rlds: 2 files, 4018 records (1s)
+#> ℹ   hurs: 2 files, 4018 records (1s)
+#> ✔ Read all variables in 7s
+#> ✔ Done: 4018 daily records for 7 variables (total 11s)
 ```
 
 View the summary of the meteorological data. The units have been
@@ -226,6 +257,10 @@ summary(met)
 #>  Max.   :383.9   Max.   :103515   Max.   :419.3   Max.   :95.49
 ```
 
+For details on meteorological variables and derived fields, see
+[Meteorological
+Data](https://limnotrack.com/AEME/articles/aeme-inputs.html#meteorological-data).
+
 The depth of this lake is 13.07 m, the area is 152343 m2, and the light
 extinction coefficient (Kw) is 1.31 m-1.
 
@@ -245,6 +280,10 @@ However, if you do not have hypsograph data, the model will use a simple
 cone-shaped hypsograph based on the lake depth and area. This is not
 ideal, but it will work for this example.
 
+For complete details on hypsograph requirements and generation, see
+[Input Slot -
+Hypsograph](https://limnotrack.com/AEME/articles/aeme-inputs.html#input-slot).
+
 Required column names for the hypsograph data are `area`, `elev`, and
 `depth`.
 
@@ -255,9 +294,9 @@ hypsograph_simple <- data.frame(area = c(area, 0),
                          elev = c(elevation, elevation - depth),
                          depth = c(0, -depth))
 hypsograph_simple
-#>       area  elev  depth
-#> 1 151938.6 29.00   0.00
-#> 2      0.0 15.93 -13.07
+#>       area   elev  depth
+#> 1 151938.6 23.296   0.00
+#> 2      0.0 10.226 -13.07
 ```
 
 ``` r
@@ -354,7 +393,7 @@ aeme
 #> Warning: ! This <Aeme> object has no recorded AEME package version.
 #> ℹ It was likely built with an older version of AEME (<0.4.0), or has never been
 #>   built with `build_aeme()`. Consider rebuilding with `build_aeme()` to keep it
-#>   in sync with the installed package (0.4.1).
+#>   in sync with the installed package (0.4.2).
 #> This warning is displayed once per session.
 #> 
 #> ── AEME not yet built ──────────────────────────────────────────────────────────
@@ -363,7 +402,7 @@ aeme
 #> 
 #> Wainamu (ID: 45819)
 #> • Lat: -36.89; Lon: 174.47
-#> • Elev: 29m; Depth: 13.07m; Area: 151938.62 m2
+#> • Elev: 23.3m; Depth: 13.07m; Area: 151938.62 m2
 #> 
 #> ── Time ──
 #> 
@@ -437,12 +476,9 @@ step.
 
 ### Model controls
 
-The model controls are the settings for the AEME ensemble. These are
-read in from a CSV file. The default CSV file is stored within the
-package and can be accessed using the `get_model_controls` function. It
-has the argument `use_bgc` which is a logical value to indicate whether
-to simulate the default biogeochemical variables with the hydrodynamic
-variables or just the hydrodynamic variables.
+The model controls define which variables to simulate. For details on
+the structure and customization, see [Configuration
+Slot](https://limnotrack.com/AEME/articles/aeme-inputs.html#configuration-slot).
 
 The model controls has the following columns:
 
@@ -471,10 +507,13 @@ model_controls
 
 ### Build the ensemble
 
-The `build_aeme` function will take the AEME object and the model
-controls and build the ensemble. The `model` argument is a character
-vector of the models to include in the ensemble. The models available
-are `dy_cd`, `glm_aed`, and `gotm_wet`.
+The `build_aeme` function creates model configurations from the AEME
+object. For background on the three models, see [The Three
+Models](https://limnotrack.com/AEME/articles/intro-aeme.html#three-models).
+
+The `model` argument is a character vector of the models to include in
+the ensemble. The models available are `dy_cd`, `glm_aed`, and
+`gotm_wet`.
 
 ``` r
 
@@ -491,6 +530,7 @@ path <- "aeme"
 # Build ensemble
 aeme <- build_aeme(aeme = aeme, model = model, model_controls = model_controls, 
                    path = path)
+#> ✔ Created missing directory: D:\a\AEME\AEME\vignettes\aeme
 #> ✔ `MET_wnduvv`: converted from km/h to m/s.
 #> 
 #> 
@@ -513,7 +553,7 @@ aeme <- build_aeme(aeme = aeme, model = model, model_controls = model_controls,
 #> 
 #>   ℹ Optimizing parameters for water balance
 #> 
-#>   ✔ Optimization Complete: C = 0.001, h_inv = 29, Final RMSE = 0.0675
+#>   ✔ Optimization Complete: C = 0.001, h_inv = 23.3, Final RMSE = 0.0675
 #> 
 #> Reusing water level fit for glm_aed (shares evaporation physics with an
 #> already-fitted model)
@@ -522,7 +562,7 @@ aeme <- build_aeme(aeme = aeme, model = model, model_controls = model_controls,
 #> 
 #>   ℹ Optimizing parameters for water balance
 #> 
-#>   ✔ Optimization Complete: C = 0.001, h_inv = 29, Final RMSE = 0.0551
+#>   ✔ Optimization Complete: C = 0.001, h_inv = 23.3, Final RMSE = 0.0551
 #> 
 #> ℹ Correcting water balance using estimated outflows (method = 2).
 #> ℹ Building DYRESM-CAEDYM for lake wainamu
@@ -545,13 +585,13 @@ aeme <- build_aeme(aeme = aeme, model = model, model_controls = model_controls,
 
 print(aeme)
 #> 
-#> ── AEME v0.4.1 ─────────────────────────────────────────────────────────────────
+#> ── AEME v0.4.2 ─────────────────────────────────────────────────────────────────
 #> 
 #> ── Lake ──
 #> 
 #> Wainamu (ID: 45819)
 #> • Lat: -36.89; Lon: 174.47
-#> • Elev: 29m; Depth: 13.07m; Area: 151938.62 m2
+#> • Elev: 23.3m; Depth: 13.07m; Area: 151938.62 m2
 #> 
 #> ── Time ──
 #> 
@@ -640,8 +680,8 @@ without needing to reconstruct the object.
 
 # Run the ensemble
 aeme <- run_aeme(aeme = aeme)
-#> ℹ Running models... (Have you tried parallelizing?) [2026-11-01 21:29:42]
-#> ℹ DYRESM-CAEDYM running... [2026-11-01 21:29:42]
+#> ℹ Running models... (Have you tried parallelizing?) [2026-12-23 20:41:57]
+#> ℹ DYRESM-CAEDYM running... [2026-12-23 20:41:57]
 #>       ======= createDYref V2.5.0-5 =======
 #>       netCDF library version:  VERSION of Sep  1 2004 16:00:21 $
 #> 
@@ -784,9 +824,9 @@ aeme <- run_aeme(aeme = aeme)
 #>    withdrawal_outflow                                              
 #>    ======= DYRESM-CAEDYM simulation completed =======
 #> Stop - Program terminated.
-#> ✔ DYRESM-CAEDYM running... [2026-11-01 21:30:09] [27s]
+#> ✔ DYRESM-CAEDYM running... [2026-12-23 20:42:24] [26.8s]
 #> 
-#> ℹ GLM-AED running... [2026-11-01 21:30:09]
+#> ℹ GLM-AED running... [2026-12-23 20:42:24]
 #> 
 #>      Reading configuration from D:\a\AEME\AEME\vignettes\aeme/45819_wainamu/glm_aed/glm4.nml
 #> No 'particles' config, assuming no particles
@@ -796,7 +836,7 @@ aeme <- run_aeme(aeme = aeme)
 #>      'sediment' section present, simulating sediment heating
 #>      DBG calling initialise_lake
 #>      DBG entered initialise_lake
-#>      DBG init_profiles: num_heights=0 num_depths=2 the_heights=0000000000000000 the_depths=000002497314C120 lake_depth=13.070000
+#>      DBG init_profiles: num_heights=0 num_depths=2 the_heights=0000000000000000 the_depths=000001E054D24DA0 lake_depth=13.070000
 #>      WARNING: Initial profiles problem - expected 0 wd_init_vals entries but got 1
 #>      DBG initialise_lake returned
 #> 
@@ -804,7 +844,7 @@ aeme <- run_aeme(aeme = aeme)
 #>     |  General Lake Model (GLM)   Version 4.0.0           |
 #>     -------------------------------------------------------
 #> 
-#>      glm built using gcc version 16.1.0
+#>      glm built using gcc version 16.2.0
 #> 
 #>      nDays= 200; timestep= 3600.000000 (s)
 #>      Maximum lake depth is 14.070000
@@ -813,21 +853,21 @@ aeme <- run_aeme(aeme = aeme)
 #> Heat pump disabled (heat_pump_switch = 0)
 #> Oxygenation disabled
 #> 
-#>      Wall clock start time :  Sun Nov  1 21:30:09 2026
+#>      Wall clock start time :  Wed Dec 23 20:42:24 2026
 #> 
 #>      Simulation begins...
 #>      Running day  2459061, 0.30% of days complete     Running day  2459062, 0.60% of days complete     Running day  2459063, 0.89% of days complete     Running day  2459064, 1.19% of days complete     Running day  2459065, 1.49% of days complete     Running day  2459066, 1.79% of days complete     Running day  2459067, 2.08% of days complete     Running day  2459068, 2.38% of days complete     Running day  2459069, 2.68% of days complete     Running day  2459070, 2.98% of days complete     Running day  2459071, 3.27% of days complete     Running day  2459072, 3.57% of days complete     Running day  2459073, 3.87% of days complete     Running day  2459074, 4.17% of days complete     Running day  2459075, 4.46% of days complete     Running day  2459076, 4.76% of days complete     Running day  2459077, 5.06% of days complete     Running day  2459078, 5.36% of days complete     Running day  2459079, 5.65% of days complete     Running day  2459080, 5.95% of days complete     Running day  2459081, 6.25% of days complete     Running day  2459082, 6.55% of days complete     Running day  2459083, 6.85% of days complete     Running day  2459084, 7.14% of days complete     Running day  2459085, 7.44% of days complete     Running day  2459086, 7.74% of days complete     Running day  2459087, 8.04% of days complete     Running day  2459088, 8.33% of days complete     Running day  2459089, 8.63% of days complete     Running day  2459090, 8.93% of days complete     Running day  2459091, 9.23% of days complete     Running day  2459092, 9.52% of days complete     Running day  2459093, 9.82% of days complete     Running day  2459094, 10.12% of days complete     Running day  2459095, 10.42% of days complete     Running day  2459096, 10.71% of days complete     Running day  2459097, 11.01% of days complete     Running day  2459098, 11.31% of days complete     Running day  2459099, 11.61% of days complete     Running day  2459100, 11.90% of days complete     Running day  2459101, 12.20% of days complete     Running day  2459102, 12.50% of days complete     Running day  2459103, 12.80% of days complete     Running day  2459104, 13.10% of days complete     Running day  2459105, 13.39% of days complete     Running day  2459106, 13.69% of days complete     Running day  2459107, 13.99% of days complete     Running day  2459108, 14.29% of days complete     Running day  2459109, 14.58% of days complete     Running day  2459110, 14.88% of days complete     Running day  2459111, 15.18% of days complete     Running day  2459112, 15.48% of days complete     Running day  2459113, 15.77% of days complete     Running day  2459114, 16.07% of days complete     Running day  2459115, 16.37% of days complete     Running day  2459116, 16.67% of days complete     Running day  2459117, 16.96% of days complete     Running day  2459118, 17.26% of days complete     Running day  2459119, 17.56% of days complete     Running day  2459120, 17.86% of days complete     Running day  2459121, 18.15% of days complete     Running day  2459122, 18.45% of days complete     Running day  2459123, 18.75% of days complete     Running day  2459124, 19.05% of days complete     Running day  2459125, 19.35% of days complete     Running day  2459126, 19.64% of days complete     Running day  2459127, 19.94% of days complete     Running day  2459128, 20.24% of days complete     Running day  2459129, 20.54% of days complete     Running day  2459130, 20.83% of days complete     Running day  2459131, 21.13% of days complete     Running day  2459132, 21.43% of days complete     Running day  2459133, 21.73% of days complete     Running day  2459134, 22.02% of days complete     Running day  2459135, 22.32% of days complete     Running day  2459136, 22.62% of days complete     Running day  2459137, 22.92% of days complete     Running day  2459138, 23.21% of days complete     Running day  2459139, 23.51% of days complete     Running day  2459140, 23.81% of days complete     Running day  2459141, 24.11% of days complete     Running day  2459142, 24.40% of days complete     Running day  2459143, 24.70% of days complete     Running day  2459144, 25.00% of days complete     Running day  2459145, 25.30% of days complete     Running day  2459146, 25.60% of days complete     Running day  2459147, 25.89% of days complete     Running day  2459148, 26.19% of days complete     Running day  2459149, 26.49% of days complete     Running day  2459150, 26.79% of days complete     Running day  2459151, 27.08% of days complete     Running day  2459152, 27.38% of days complete     Running day  2459153, 27.68% of days complete     Running day  2459154, 27.98% of days complete     Running day  2459155, 28.27% of days complete     Running day  2459156, 28.57% of days complete     Running day  2459157, 28.87% of days complete     Running day  2459158, 29.17% of days complete     Running day  2459159, 29.46% of days complete     Running day  2459160, 29.76% of days complete     Running day  2459161, 30.06% of days complete     Running day  2459162, 30.36% of days complete     Running day  2459163, 30.65% of days complete     Running day  2459164, 30.95% of days complete     Running day  2459165, 31.25% of days complete     Running day  2459166, 31.55% of days complete     Running day  2459167, 31.85% of days complete     Running day  2459168, 32.14% of days complete     Running day  2459169, 32.44% of days complete     Running day  2459170, 32.74% of days complete     Running day  2459171, 33.04% of days complete     Running day  2459172, 33.33% of days complete     Running day  2459173, 33.63% of days complete     Running day  2459174, 33.93% of days complete     Running day  2459175, 34.23% of days complete     Running day  2459176, 34.52% of days complete     Running day  2459177, 34.82% of days complete     Running day  2459178, 35.12% of days complete     Running day  2459179, 35.42% of days complete     Running day  2459180, 35.71% of days complete     Running day  2459181, 36.01% of days complete     Running day  2459182, 36.31% of days complete     Running day  2459183, 36.61% of days complete     Running day  2459184, 36.90% of days complete     Running day  2459185, 37.20% of days complete     Running day  2459186, 37.50% of days complete     Running day  2459187, 37.80% of days complete     Running day  2459188, 38.10% of days complete     Running day  2459189, 38.39% of days complete     Running day  2459190, 38.69% of days complete     Running day  2459191, 38.99% of days complete     Running day  2459192, 39.29% of days complete     Running day  2459193, 39.58% of days complete     Running day  2459194, 39.88% of days complete     Running day  2459195, 40.18% of days complete     Running day  2459196, 40.48% of days complete     Running day  2459197, 40.77% of days complete     Running day  2459198, 41.07% of days complete     Running day  2459199, 41.37% of days complete     Running day  2459200, 41.67% of days complete     Running day  2459201, 41.96% of days complete     Running day  2459202, 42.26% of days complete     Running day  2459203, 42.56% of days complete     Running day  2459204, 42.86% of days complete     Running day  2459205, 43.15% of days complete     Running day  2459206, 43.45% of days complete     Running day  2459207, 43.75% of days complete     Running day  2459208, 44.05% of days complete     Running day  2459209, 44.35% of days complete     Running day  2459210, 44.64% of days complete     Running day  2459211, 44.94% of days complete     Running day  2459212, 45.24% of days complete     Running day  2459213, 45.54% of days complete     Running day  2459214, 45.83% of days complete     Running day  2459215, 46.13% of days complete     Running day  2459216, 46.43% of days complete     Running day  2459217, 46.73% of days complete     Running day  2459218, 47.02% of days complete     Running day  2459219, 47.32% of days complete     Running day  2459220, 47.62% of days complete     Running day  2459221, 47.92% of days complete     Running day  2459222, 48.21% of days complete     Running day  2459223, 48.51% of days complete     Running day  2459224, 48.81% of days complete     Running day  2459225, 49.11% of days complete     Running day  2459226, 49.40% of days complete     Running day  2459227, 49.70% of days complete     Running day  2459228, 50.00% of days complete     Running day  2459229, 50.30% of days complete     Running day  2459230, 50.60% of days complete     Running day  2459231, 50.89% of days complete     Running day  2459232, 51.19% of days complete     Running day  2459233, 51.49% of days complete     Running day  2459234, 51.79% of days complete     Running day  2459235, 52.08% of days complete     Running day  2459236, 52.38% of days complete     Running day  2459237, 52.68% of days complete     Running day  2459238, 52.98% of days complete     Running day  2459239, 53.27% of days complete     Running day  2459240, 53.57% of days complete     Running day  2459241, 53.87% of days complete     Running day  2459242, 54.17% of days complete     Running day  2459243, 54.46% of days complete     Running day  2459244, 54.76% of days complete     Running day  2459245, 55.06% of days complete     Running day  2459246, 55.36% of days complete     Running day  2459247, 55.65% of days complete     Running day  2459248, 55.95% of days complete     Running day  2459249, 56.25% of days complete     Running day  2459250, 56.55% of days complete     Running day  2459251, 56.85% of days complete     Running day  2459252, 57.14% of days complete     Running day  2459253, 57.44% of days complete     Running day  2459254, 57.74% of days complete     Running day  2459255, 58.04% of days complete     Running day  2459256, 58.33% of days complete     Running day  2459257, 58.63% of days complete     Running day  2459258, 58.93% of days complete     Running day  2459259, 59.23% of days complete     Running day  2459260, 59.52% of days complete     Running day  2459261, 59.82% of days complete     Running day  2459262, 60.12% of days complete     Running day  2459263, 60.42% of days complete     Running day  2459264, 60.71% of days complete     Running day  2459265, 61.01% of days complete     Running day  2459266, 61.31% of days complete     Running day  2459267, 61.61% of days complete     Running day  2459268, 61.90% of days complete     Running day  2459269, 62.20% of days complete     Running day  2459270, 62.50% of days complete     Running day  2459271, 62.80% of days complete     Running day  2459272, 63.10% of days complete     Running day  2459273, 63.39% of days complete     Running day  2459274, 63.69% of days complete     Running day  2459275, 63.99% of days complete     Running day  2459276, 64.29% of days complete     Running day  2459277, 64.58% of days complete     Running day  2459278, 64.88% of days complete     Running day  2459279, 65.18% of days complete     Running day  2459280, 65.48% of days complete     Running day  2459281, 65.77% of days complete     Running day  2459282, 66.07% of days complete     Running day  2459283, 66.37% of days complete     Running day  2459284, 66.67% of days complete     Running day  2459285, 66.96% of days complete     Running day  2459286, 67.26% of days complete     Running day  2459287, 67.56% of days complete     Running day  2459288, 67.86% of days complete     Running day  2459289, 68.15% of days complete     Running day  2459290, 68.45% of days complete     Running day  2459291, 68.75% of days complete     Running day  2459292, 69.05% of days complete     Running day  2459293, 69.35% of days complete     Running day  2459294, 69.64% of days complete     Running day  2459295, 69.94% of days complete     Running day  2459296, 70.24% of days complete     Running day  2459297, 70.54% of days complete     Running day  2459298, 70.83% of days complete     Running day  2459299, 71.13% of days complete     Running day  2459300, 71.43% of days complete     Running day  2459301, 71.73% of days complete     Running day  2459302, 72.02% of days complete     Running day  2459303, 72.32% of days complete     Running day  2459304, 72.62% of days complete     Running day  2459305, 72.92% of days complete     Running day  2459306, 73.21% of days complete     Running day  2459307, 73.51% of days complete     Running day  2459308, 73.81% of days complete     Running day  2459309, 74.11% of days complete     Running day  2459310, 74.40% of days complete     Running day  2459311, 74.70% of days complete     Running day  2459312, 75.00% of days complete     Running day  2459313, 75.30% of days complete     Running day  2459314, 75.60% of days complete     Running day  2459315, 75.89% of days complete     Running day  2459316, 76.19% of days complete     Running day  2459317, 76.49% of days complete     Running day  2459318, 76.79% of days complete     Running day  2459319, 77.08% of days complete     Running day  2459320, 77.38% of days complete     Running day  2459321, 77.68% of days complete     Running day  2459322, 77.98% of days complete     Running day  2459323, 78.27% of days complete     Running day  2459324, 78.57% of days complete     Running day  2459325, 78.87% of days complete     Running day  2459326, 79.17% of days complete     Running day  2459327, 79.46% of days complete     Running day  2459328, 79.76% of days complete     Running day  2459329, 80.06% of days complete     Running day  2459330, 80.36% of days complete     Running day  2459331, 80.65% of days complete     Running day  2459332, 80.95% of days complete     Running day  2459333, 81.25% of days complete     Running day  2459334, 81.55% of days complete     Running day  2459335, 81.85% of days complete     Running day  2459336, 82.14% of days complete     Running day  2459337, 82.44% of days complete     Running day  2459338, 82.74% of days complete     Running day  2459339, 83.04% of days complete     Running day  2459340, 83.33% of days complete     Running day  2459341, 83.63% of days complete     Running day  2459342, 83.93% of days complete     Running day  2459343, 84.23% of days complete     Running day  2459344, 84.52% of days complete     Running day  2459345, 84.82% of days complete     Running day  2459346, 85.12% of days complete     Running day  2459347, 85.42% of days complete     Running day  2459348, 85.71% of days complete     Running day  2459349, 86.01% of days complete     Running day  2459350, 86.31% of days complete     Running day  2459351, 86.61% of days complete     Running day  2459352, 86.90% of days complete     Running day  2459353, 87.20% of days complete     Running day  2459354, 87.50% of days complete     Running day  2459355, 87.80% of days complete     Running day  2459356, 88.10% of days complete     Running day  2459357, 88.39% of days complete     Running day  2459358, 88.69% of days complete     Running day  2459359, 88.99% of days complete     Running day  2459360, 89.29% of days complete     Running day  2459361, 89.58% of days complete     Running day  2459362, 89.88% of days complete     Running day  2459363, 90.18% of days complete     Running day  2459364, 90.48% of days complete     Running day  2459365, 90.77% of days complete     Running day  2459366, 91.07% of days complete     Running day  2459367, 91.37% of days complete     Running day  2459368, 91.67% of days complete     Running day  2459369, 91.96% of days complete     Running day  2459370, 92.26% of days complete     Running day  2459371, 92.56% of days complete     Running day  2459372, 92.86% of days complete     Running day  2459373, 93.15% of days complete     Running day  2459374, 93.45% of days complete     Running day  2459375, 93.75% of days complete     Running day  2459376, 94.05% of days complete     Running day  2459377, 94.35% of days complete     Running day  2459378, 94.64% of days complete     Running day  2459379, 94.94% of days complete     Running day  2459380, 95.24% of days complete     Running day  2459381, 95.54% of days complete     Running day  2459382, 95.83% of days complete     Running day  2459383, 96.13% of days complete     Running day  2459384, 96.43% of days complete     Running day  2459385, 96.73% of days complete     Running day  2459386, 97.02% of days complete     Running day  2459387, 97.32% of days complete     Running day  2459388, 97.62% of days complete     Running day  2459389, 97.92% of days complete     Running day  2459390, 98.21% of days complete     Running day  2459391, 98.51% of days complete     Running day  2459392, 98.81% of days complete     Running day  2459393, 99.11% of days complete     Running day  2459394, 99.40% of days complete     Running day  2459395, 99.70% of days complete
 #> 
-#>      Wall clock finish time : Sun Nov  1 21:30:10 2026
+#>      Wall clock finish time : Wed Dec 23 20:42:25 2026
 #>      Wall clock runtime was 1 seconds : 00:00:01 [hh:mm:ss]
 #> 
 #>     Model Run Complete
 #>     -------------------------------------------------------
-#> ✔ GLM-AED running... [2026-11-01 21:30:10] [472ms]
+#> ✔ GLM-AED running... [2026-12-23 20:42:25] [502ms]
 #> 
-#> ℹ GOTM-WET running... [2026-11-01 21:30:10]
+#> ℹ GOTM-WET running... [2026-12-23 20:42:25]
 #>  ------------------------------------------------------------------------
-#>  GOTM started on 2026/11/01 at 21:30:10
+#>  GOTM started on 2026/12/23 at 20:42:25
 #>  ------------------------------------------------------------------------
 #>     init_gotm
 #>  ------------------------------------------------------------------------
@@ -1246,7 +1286,7 @@ aeme <- run_aeme(aeme = aeme)
 #>         done.
 #>     clean_tridiagonal
 #>  ------------------------------------------------------------------------
-#>  GOTM finished on 2026/11/01 at 21:30:10
+#>  GOTM finished on 2026/12/23 at 20:42:25
 #>  ------------------------------------------------------------------------
 #>  CPU time:                      0.5312500      seconds
 #>  Simulated time/CPU time:        54482823.5294118     
@@ -1261,9 +1301,9 @@ aeme <- run_aeme(aeme = aeme)
 #>  ------------------------------------------------------------------------
 #>  Compiler: Intel 2021.8.0.20221119
 #> 
-#> ✔ GOTM-WET running... [2026-11-01 21:30:10] [571ms]
+#> ✔ GOTM-WET running... [2026-12-23 20:42:25] [556ms]
 #> 
-#> ✔ Model run complete! [2026-11-01 21:30:10]! The following variables are not available in model gotm_wet: RAD_extc
+#> ✔ Model run complete! [2026-12-23 20:42:25]! The following variables are not available in model gotm_wet: RAD_extc
 ```
 
 ### View the output
@@ -1323,3 +1363,206 @@ aeme <- aeme |>
   build_aeme(model = model, use_bgc = TRUE, path = path) |> 
   run_aeme()
 ```
+
+## Troubleshooting
+
+Common issues and solutions when setting up AEME:
+
+### Model Build Errors
+
+**Error: “Hypsograph elevation range does not include initial depth”**
+
+- **Solution**: Ensure your hypsograph spans from below the lake bottom
+  to above the maximum expected water level. Use `ext_elev` parameter in
+  [`generate_hypsograph()`](https://limnotrack.com/AEME/reference/generate_hypsograph.md)
+  or add rows to your hypsograph.
+
+**Error: “Missing required meteorological variables”**
+
+- **Solution**: Check your meteorological data has the required columns:
+  `Date`, `MET_tmpair`, `MET_wndspd`, `MET_radswd`. See [Meteorological
+  Data](https://limnotrack.com/AEME/articles/aeme-inputs.html#meteorological-data)
+  for details.
+
+**Error: “Outflow elevation outside hypsograph range”**
+
+- **Solution**: Verify outlet elevations fall within your hypsograph
+  elevation range. Use `-1` for surface outlets.
+
+### Model Run Errors
+
+**Error: “Model failed to run”**
+
+- **Check**: Timestep may be too large for stability
+- **Check**: Initial conditions may be unrealistic  
+- **Check**: Meteorological data has no gaps or unrealistic values
+- **Solution**: Run with `verbose = TRUE` to see detailed error messages
+
+**Warning: “Simulated water level outside hypsograph range”**
+
+- **Solution**: Extend hypsograph range using `ext_elev` parameter or
+  check water balance inputs
+
+### Data Quality Issues
+
+**Unrealistic model output**
+
+- **Check**: Light extinction coefficient (Kw) is appropriate for lake
+  type
+- **Check**: Hypsograph is realistic (not just a simple cone)
+- **Check**: Meteorological data units are correct
+- **Check**: Inflow/outflow magnitudes are reasonable
+
+**Models diverge significantly**
+
+- **Expected**: Some divergence is normal due to different physics (see
+  [Ensemble
+  Approach](https://limnotrack.com/AEME/articles/intro-aeme.html#ensemble-approach))
+- **Check**: Ensure all models use the same inputs
+- **Consider**: Different models may be appropriate for different lake
+  types
+
+### Getting Help
+
+If you encounter issues not covered here:
+
+1.  Check the [AEME GitHub
+    Issues](https://github.com/limnotrack/AEME/issues)
+2.  Review the comprehensive [AEME
+    Inputs](https://limnotrack.com/AEME/articles/aeme-inputs.md)
+    reference
+3.  Open a new issue with a reproducible example
+
+## Next Steps
+
+Now that you have a working AEME ensemble, consider these extensions:
+
+### Model Calibration and Sensitivity Analysis
+
+Use the [aemetools](https://github.com/limnotrack/aemetools) package
+for:
+
+- **Automated calibration**: Optimize parameters against observations
+- **Sensitivity analysis**: Identify influential parameters
+- **Uncertainty quantification**: Ensemble-based uncertainty estimates
+
+``` r
+
+library(aemetools)
+
+# Calibrate GLM-AED
+calib_result <- calib_aeme(
+  aeme = aeme,
+  param = param,
+  model = "glm_aed",
+  vars_sim = c("HYD_temp", "CHM_oxy")
+)
+
+# Sensitivity analysis
+sa_result <- sa_aeme(
+  aeme = aeme,
+  param = param,
+  model = "glm_aed",
+  method = "sobol"
+)
+```
+
+See the [aemetools
+documentation](https://limnotrack.github.io/aemetools/) for details.
+
+### Advanced Applications
+
+Explore additional AEME features:
+
+#### Water Balance Estimation
+
+Estimate unknown inflows/outflows from water level observations:
+
+``` r
+
+aeme <- build_aeme(
+  aeme = aeme,
+  model = model,
+  model_controls = model_controls,
+  path = path,
+  wb_method = 2,  # Estimate outflows
+  use_wbal = "obs"
+)
+```
+
+See `vignette("rotoehu-water-balance")` for a complete example.
+
+#### Reservoir Applications
+
+For reservoirs with multiple outlets and selective withdrawal:
+
+``` r
+
+# Add multiple outlets at different depths
+aeme <- add_outflows(
+  aeme,
+  data = list(
+    spillway = spillway_data,
+    penstock = penstock_data
+  ),
+  elevation = list(
+    spillway = -1,      # Surface
+    penstock = 130      # Deep outlet
+  )
+)
+```
+
+See `vignette("reservoir-aeme")` for details.
+
+#### Scenario Analysis
+
+Test management scenarios by modifying inputs:
+
+``` r
+
+# Scenario 1: Increased nutrient loading
+aeme_scenario1 <- aeme
+inf_data_enriched <- inf_data
+inf_data_enriched$stream$PHS_frp <- inf_data$stream$PHS_frp * 2
+aeme_scenario1 <- add_inflows(aeme_scenario1, data = inf_data_enriched)
+
+# Scenario 2: Climate change (+2°C)
+met_future <- met
+met_future$MET_tmpair <- met_future$MET_tmpair + 2
+aeme_scenario2 <- aeme
+input(aeme_scenario2)$meteo <- met_future
+
+# Run scenarios
+aeme_scenario1 <- run_aeme(aeme_scenario1)
+aeme_scenario2 <- run_aeme(aeme_scenario2)
+
+# Compare results
+plot_output(aeme_scenario1, var_sim = "PHY_tchla")
+plot_output(aeme_scenario2, var_sim = "HYD_temp")
+```
+
+### Related Vignettes
+
+- [Introduction to
+  AEME](https://limnotrack.com/AEME/articles/intro-aeme.md) - Models,
+  ensemble approach, and theory
+- [AEME Inputs](https://limnotrack.com/AEME/articles/aeme-inputs.md) -
+  Comprehensive reference for all inputs
+- [Reservoir
+  Example](https://limnotrack.com/AEME/articles/articles/reservoir-aeme.md) -
+  Multi-outlet reservoir
+- [Water
+  Balance](https://limnotrack.com/AEME/articles/articles/rotoehu-water-balance.md) -
+  Estimating unknown flows
+- [LERNZmp
+  Application](https://limnotrack.com/AEME/articles/articles/lernzmp-aeme.md) -
+  Multi-lake ensemble modeling
+
+### Additional Resources
+
+- [AEME GitHub](https://github.com/limnotrack/AEME)
+- [aemetools package](https://github.com/limnotrack/aemetools)
+- [GLM-AED
+  documentation](https://aquatic.science.uwa.edu.au/research/models/GLM/)
+- [GOTM documentation](https://gotm.net/)
+- [LERNZmp platform](https://limnotrack.shinyapps.io/LERNZmp/)

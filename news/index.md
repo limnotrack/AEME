@@ -1,6 +1,156 @@
 # Changelog
 
+## AEME (development version)
+
+### Changes
+
+- GLM builds now write a much smaller `max_layers`:
+  `max_depth / min_layer_thick + 40`, within `[101, 1000]` (previously
+  at least 200-500). GLM stores `max_layers` depth slots at every output
+  step, so this shrinks `output.nc`.
+- GLM builds now set `min_layer_vol = 0.025` instead of scaling it with
+  lake size. GLM reads it as a fraction of the lake volume, not a volume
+  in thousands of m3, so the scaled values made small lakes split into
+  extra layers. Lakes that were given 0.025 or more are unaffected;
+  results for smaller lakes change slightly.
+
+### Bug fixes
+
+- Fixed GLM-AED runs with `daily_mean = TRUE` failing on load with
+  `variable has 2 dims, but start has 4 entries`. `output_daily.nc` now
+  stores the layer heights `z` with the same axes as GLM’s own
+  `output.nc`.
+- Fixed a regression in 0.4.2 where functions that use the `key_naming`
+  dataset failed with `object 'key_naming' not found` when AEME was
+  loaded but not attached, e.g. calling
+  [`AEME::run_aeme()`](https://limnotrack.com/AEME/reference/run_aeme.md)
+  /
+  [`AEME::load_output()`](https://limnotrack.com/AEME/reference/load_output.md)
+  from scripts or parallel/PEST workers without
+  [`library(AEME)`](https://github.com/limnotrack/AEME). 0.4.2 removed
+  the per-function `data("key_naming")` calls; `key_naming` is now bound
+  into the package namespace in `.onLoad()`. Added a regression test
+  that runs in a fresh, unattached R session.
+- The default `aed.nml` (`inst/extdata/aed/aed.nml`) had the
+  `aed_phytoplankton` `n1_uptake_target_variable` /
+  `n2_uptake_target_variable` swapped (`NIT_amm` / `NIT_nit`). Newer
+  GLM-AED builds stop at start-up with “n1/n2_uptake_target_variable are
+  switched”; older builds crashed with an access violation. They are now
+  `NIT_nit` (n1) and `NIT_amm` (n2).
+
+## AEME 0.4.2
+
+### Documentation
+
+- Expanded the Introduction to AEME vignette (model details, ensemble
+  approach, cross-references), comprehensively updated the AEME Inputs
+  vignette (S4 object structure and input requirements), and extended
+  the Set up AEME for a new lake vignette (cross-references,
+  troubleshooting, next steps).
+- New article: Lake Rotoehu water balance and evaporation
+  (`vignettes/articles/rotoehu-water-balance.Rmd`).
+
+### Numeric precision in GLM-AED files
+
+- [`write_aed_param_csv()`](https://limnotrack.com/AEME/reference/read_aed_param_csv.md)
+  now writes AED parameter values with 15 significant figures
+  (previously 6), so calibrated values are no longer truncated on write.
+- nml files written by
+  [`write_nml()`](https://limnotrack.com/AEME/reference/write_nml.md) /
+  [`print.nml()`](https://limnotrack.com/AEME/reference/print.nml.md)
+  now write numeric values with up to 15 significant figures. Previously
+  [`cat()`](https://rdrr.io/r/base/cat.html)/[`paste()`](https://rdrr.io/r/base/paste.html)
+  truncated them to R’s default of 7, which discarded precision from
+  parameters set via
+  [`set_nml()`](https://limnotrack.com/AEME/reference/set_nml.md).
+
+### Phytoplankton group shares
+
+- Nine new derived output variables give the share of total
+  phytoplankton made up by cyanobacteria, green algae and diatoms:
+  `PHY_cyano_shr`, `PHY_green_shr` and `PHY_diatom_shr` (daily),
+  `*_shrm` (monthly) and `*_shrs` (seasonal; summer is December to
+  February). The monthly and seasonal shares are the sum of the group
+  over the period divided by the sum of the total, held on every day of
+  the period (as for the annual TLI). The share is taken over the
+  epilimnion, or over the layers shallower than
+  `options(AEME.phyto_share_depth = )` metres, for example 8 to match a
+  0 to 8 m integrated sample. Enable them with
+  `set_vars_sim(model_controls, "PHY_cyano_shrm")`, or request them in
+  `vars_sim` of a calibration.
+- New
+  [`phyto_share_obs()`](https://limnotrack.com/AEME/reference/phyto_share_obs.md)
+  converts sample shares (for example the share of biovolume from
+  phytoplankton counts) to observations of these variables at daily,
+  monthly and seasonal resolution, with an uncertainty (`sd`) for
+  weighting, ready for
+  [`add_obs()`](https://limnotrack.com/AEME/reference/add_obs.md) and
+  for calibration with `aemetools`.
+
+### Simulated Secchi depth
+
+- `RAD_secchi` is now a derived output variable, so it can be compared
+  with (and calibrated against) observed Secchi depth. It is
+  `secchi_coef / Kd`, where Kd comes from the model’s `LKE_efold` (GLM,
+  GOTM; Kd = 1 / efold) or else the extinction coefficient `RAD_extc`
+  (DYRESM, Simstrat), and the result is capped at the lake depth. The
+  coefficient defaults to 1.7 (Poole & Atkins, as in
+  [`suggest_kw_regime()`](https://limnotrack.com/AEME/reference/suggest_kw_regime.md));
+  change it with `options(AEME.secchi_coef = )`. Enable it with
+  `set_vars_sim(model_controls, "RAD_secchi")`.
+- `LKE_tlise` and `LKE_tli4` now use simulated `RAD_secchi` as the
+  Secchi depth. They previously used `LKE_photic` (the 1% light depth,
+  ~2.7x deeper than Secchi), which biased the TLI Secchi term.
+
+### GLM-AED initial water-quality values
+
+- `PHS_pip` (`PHS_frp_ads` in GLM-AED) is now initialised through
+  `&init_profiles` `wq_names` / `wq_init_vals` when `simPO4Adsorption`
+  is on in `aed_phosphorus` (tested: GLM accepts it and honours the
+  value, partitioning it with `PHS_frp`). It is still left out when
+  adsorption is off, as GLM aborts on it then. Applies to
+  [`build_aeme()`](https://limnotrack.com/AEME/reference/build_aeme.md)
+  and
+  [`set_glm_aed_models()`](https://limnotrack.com/AEME/reference/set_glm_aed_models.md).
+
+### Calibrate inflow variables
+
+- [`inflow_param()`](https://limnotrack.com/AEME/reference/inflow_param.md)
+  gains `inflow` and `exclude` to restrict a row to, or keep it off,
+  named inflows (stored in `group` as `"only:<id>+<id>"` /
+  `"except:<id>+<id>"`). Without them a row still acts on every inflow
+  that has the variable, which for a downstream lake includes the
+  upstream lake’s simulated outflow (`outflow_inflow`).
+
+### Total phosphorus includes adsorbed phosphate
+
+- The GLM-AED `aed_totals` TP list now includes `PHS_frp_ads` when
+  `simPO4Adsorption` is on in `aed_phosphorus`. Adsorbed phosphate is
+  particulate phosphorus in the water, so `PHS_tp` was too low wherever
+  adsorption was simulated.
+
+### `plot_phyto_limitation()`
+
+- New
+  [`plot_phyto_limitation()`](https://limnotrack.com/AEME/reference/plot_phyto_limitation.md)
+  reads GLM-AED output with
+  [`read_model_outputs()`](https://limnotrack.com/AEME/reference/read_model_outputs.md)
+  and draws depth-time contours of each phytoplankton group’s GPP, `fT`
+  and growth-limitation factors (`fI`, `fNit`, `fPho`, `fSil`), plus a
+  map of the most limiting factor. A seasonal summary of the share of
+  days each factor limits growth near the surface is attached as
+  `attr(, "summary")`. Needs AED diagnostic output (`diag_level = 10`).
+
 ## AEME 0.4.1
+
+### Fixes
+
+- `key_naming` is now bound into the package namespace on load, so
+  functions that read it directly
+  (e.g. [`lookup_aeme_vars()`](https://limnotrack.com/AEME/reference/lookup_aeme_vars.md))
+  work when AEME is loaded but not attached. This fixed parallel
+  [`run_aeme_ensemble()`](https://limnotrack.com/AEME/reference/run_aeme_ensemble.md)
+  workers, which all failed with “object ‘key_naming’ not found”.
 
 ### Inflow silica units
 

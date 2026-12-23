@@ -218,7 +218,7 @@ aeme
     #> None                                                                            
     #> Warning message:                                                                
     #> ! This <Aeme> object was built with AEME 0.4.0, but the installed version is    
-    #>   0.4.1.                                                                        
+    #>   0.4.2.                                                                        
     #> ℹ Consider rebuilding with `build_aeme()` if you encounter unexpected           
     #>   behaviour.                                                                    
     #> This warning is displayed once per session.                                     

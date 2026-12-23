@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">AEME</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,7 +106,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Testing Parameters Without a Full Rebuild</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/main/vignettes/articles/testing-parameters.Rmd" class="external-link"><code>vignettes/articles/testing-parameters.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/dev/vignettes/articles/testing-parameters.Rmd" class="external-link"><code>vignettes/articles/testing-parameters.Rmd</code></a></small>
       <div class="d-none name"><code>testing-parameters.Rmd</code></div>
     </div>
 
@@ -231,8 +231,8 @@ overrides and run the model, in one call, without touching the
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_model_test.html">run_model_test</a></span><span class="op">(</span><span class="st">"glm_aed"</span>, <span class="va">path_glm</span>,</span>
 <span>                      param_overrides <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Kw <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span>
 <span>                      tgt_vars <span class="op">=</span> <span class="st">"HYD_temp"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-11-01 21:31:48]</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-11-01 21:31:49] <span style="color: #B2B2B2;">[432ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-12-23 20:43:57]</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-12-23 20:43:57] <span style="color: #B2B2B2;">[451ms]</span></span></span>
 <span><span class="co">#&gt; </span></span></code></pre></div>
 <p>The parameter change is written to disk exactly as
 <code><a href="../reference/set_glm_param.html">set_glm_param()</a></code> would:</p>
@@ -282,17 +282,17 @@ collecting one <code>tgt_vars</code> matrix per scenario.</p>
 <span>  <span class="fu"><a href="../reference/run_model_test.html">run_model_test</a></span><span class="op">(</span><span class="st">"glm_aed"</span>, <span class="va">path_glm</span>, param_overrides <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Kw <span class="op">=</span> <span class="va">kw</span><span class="op">)</span>,</span>
 <span>                 tgt_vars <span class="op">=</span> <span class="st">"HYD_temp"</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-11-01 21:31:50]</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-11-01 21:31:50] <span style="color: #B2B2B2;">[426ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-12-23 20:43:58]</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-12-23 20:43:59] <span style="color: #B2B2B2;">[460ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-11-01 21:31:51]</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-11-01 21:31:52] <span style="color: #B2B2B2;">[434ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-12-23 20:43:59]</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-12-23 20:44:00] <span style="color: #B2B2B2;">[447ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-11-01 21:31:52]</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-11-01 21:31:53] <span style="color: #B2B2B2;">[438ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-12-23 20:44:01]</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-12-23 20:44:01] <span style="color: #B2B2B2;">[441ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-11-01 21:31:54]</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-11-01 21:31:54] <span style="color: #B2B2B2;">[428ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-12-23 20:44:02]</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-12-23 20:44:02] <span style="color: #B2B2B2;">[468ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Kw_"</span>, <span class="va">kw_values</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
@@ -314,7 +314,7 @@ collecting one <code>tgt_vars</code> matrix per scenario.</p>
 <p><img src="testing-parameters_files/figure-html/fig-temp-compare-1.png" class="r-plt" alt="" width="672"></p>
 <p>For anything past a handful of candidates – a real sensitivity sweep
 or a calibration – reach for aemetools instead
-(<code><a href="https://limnotrack.github.io/aemetools/reference/run_aeme_param.html" class="external-link">aemetools::run_aeme_param()</a></code>/<code><a href="https://limnotrack.github.io/aemetools/reference/sa_aeme.html" class="external-link">sa_aeme()</a></code>/<code><a href="https://limnotrack.github.io/aemetools/reference/calib_aeme.html" class="external-link">calib_aeme()</a></code>),
+(<code><a href="https://limnotrack.com/aemetools/reference/run_aeme_param.html" class="external-link">aemetools::run_aeme_param()</a></code>/<code><a href="https://limnotrack.com/aemetools/reference/sa_aeme.html" class="external-link">sa_aeme()</a></code>/<code><a href="https://limnotrack.com/aemetools/reference/calib_aeme.html" class="external-link">calib_aeme()</a></code>),
 which builds on the same idea but works from the full parameter table
 and the <code>Aeme</code> object, with proper sampling designs and
 PEST++ integration.</p>

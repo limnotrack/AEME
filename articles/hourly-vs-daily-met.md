@@ -599,7 +599,7 @@ bind_rows(mutate(flux_means, var = unname(flux_lab[var])), net_means) |>
 #>    model         component    daily hourly
 #>    <chr>         <chr>        <dbl>  <dbl>
 #>  1 glm_aed       Latent       -80.7  -81.6
-#>  2 glm_aed       Sensible     -13.2  -12.5
+#>  2 glm_aed       Sensible     -13.2  -12.4
 #>  3 glm_aed       Net longwave -73.5  -73.6
 #>  4 glm_aed       Shortwave    171.   171. 
 #>  5 gotm_wet      Latent       -81.4  -95.1
@@ -731,8 +731,8 @@ bind_rows(strat, dT) |>
 #>   model         var                       daily hourly
 #>   <chr>         <chr>                     <dbl>  <dbl>
 #> 1 glm_aed       Schmidt stability (J/m2) 128.   127.  
-#> 2 glm_aed       Surface - bottom (deg C)   5.98   5.82
-#> 3 glm_aed       Thermocline depth (m)      7.06   6.4 
+#> 2 glm_aed       Surface - bottom (deg C)   5.98   5.84
+#> 3 glm_aed       Thermocline depth (m)      7.06   6.19
 #> 4 gotm_wet      Schmidt stability (J/m2)  60.2   45.3 
 #> 5 gotm_wet      Surface - bottom (deg C)   2.59   1.97
 #> 6 gotm_wet      Thermocline depth (m)      6.72   7.78
@@ -823,10 +823,10 @@ bind_rows(
 #> 1 glm_aed       Near-surface temp (°C)    23.3   23.3             -0.03
 #> 2 gotm_wet      Near-surface temp (°C)    22.8   22.7             -0.11
 #> 3 simstrat_aed2 Near-surface temp (°C)    25.1   25.1              0.07
-#> 4 glm_aed       Schmidt stability (J/m²) 128.   127.              -0.81
+#> 4 glm_aed       Schmidt stability (J/m²) 128.   127.              -1.28
 #> 5 gotm_wet      Schmidt stability (J/m²)  60.2   45.3            -14.9 
 #> 6 simstrat_aed2 Schmidt stability (J/m²)  56.7   33.6            -23.0 
-#> 7 glm_aed       Surface - bottom (°C)      5.98   5.82            -0.16
+#> 7 glm_aed       Surface - bottom (°C)      5.98   5.84            -0.14
 #> 8 gotm_wet      Surface - bottom (°C)      2.59   1.97            -0.62
 #> 9 simstrat_aed2 Surface - bottom (°C)      2.04   1.29            -0.75
 ```

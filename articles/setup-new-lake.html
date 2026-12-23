@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">AEME</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,20 +104,26 @@
 <script src="setup-new-lake_files/htmlwidgets-1.6.4/htmlwidgets.js"></script><link href="setup-new-lake_files/leaflet-1.3.1/leaflet.css" rel="stylesheet">
 <script src="setup-new-lake_files/leaflet-1.3.1/leaflet.js"></script><link href="setup-new-lake_files/leafletfix-1.0.0/leafletfix.css" rel="stylesheet">
 <script src="setup-new-lake_files/proj4-2.6.2/proj4.min.js"></script><script src="setup-new-lake_files/Proj4Leaflet-1.0.1/proj4leaflet.js"></script><link href="setup-new-lake_files/rstudio_leaflet-1.3.1/rstudio_leaflet.css" rel="stylesheet">
-<script src="setup-new-lake_files/leaflet-binding-2.2.3/leaflet.js"></script><script src="setup-new-lake_files/leaflet-providers-3.0.0/leaflet-providers.js"></script><script src="setup-new-lake_files/leaflet-providers-plugin-2.2.3/leaflet-providers-plugin.js"></script><div class="row">
+<script src="setup-new-lake_files/leaflet-binding-2.2.3/leaflet.js"></script><script src="setup-new-lake_files/leaflet-providers-3.0.0/leaflet-providers.js"></script><script src="setup-new-lake_files/leaflet-providers-plugin-2.2.3/leaflet-providers-plugin.js"></script><style>.leaflet-container {background:#FFFFFF;}</style>
+<style>.leaflet-container {background:#FFFFFF;}</style>
+<div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Set up AEME for a new lake</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/main/vignettes/setup-new-lake.Rmd" class="external-link"><code>vignettes/setup-new-lake.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/dev/vignettes/setup-new-lake.Rmd" class="external-link"><code>vignettes/setup-new-lake.Rmd</code></a></small>
       <div class="d-none name"><code>setup-new-lake.Rmd</code></div>
     </div>
 
     
     
-<p>Setting up the Aquatic Ecosystem Model Ensemble is straight forward
+<p>Setting up the Aquatic Ecosystem Model Ensemble is straightforward
 and can be done in a few steps. This vignette will guide you through the
 process of setting up the model for a lake in New Zealand.</p>
+<p>This is a <strong>practical tutorial</strong> focused on workflow.
+For detailed information on the AEME models and ensemble approach, see
+<a href="intro-aeme.html">Introduction to AEME</a>. For comprehensive
+reference on inputs and the S4 structure, see <a href="aeme-inputs.html">AEME Inputs</a>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/limnotrack/AEME" class="external-link">AEME</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -128,9 +134,6 @@ process of setting up the model for a lake in New Zealand.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/" class="external-link">sf</a></span><span class="op">)</span> <span class="co"># For spatial data</span></span>
 <span><span class="co">#&gt; Linking to GEOS 3.14.1, GDAL 3.12.1, PROJ 9.7.1; sf_use_s2() is TRUE</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-tmap/tmap" class="external-link">tmap</a></span><span class="op">)</span> <span class="co"># For mapping</span></span>
-<span><span class="co">#&gt; Registered S3 method overwritten by 'stars':</span></span>
-<span><span class="co">#&gt;   method                  from</span></span>
-<span><span class="co">#&gt;   st_interpolate_aw.stars sf</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tmap_mode.html" class="external-link">tmap_mode</a></span><span class="op">(</span><span class="st">"view"</span><span class="op">)</span> <span class="co"># Set tmap mode to interactive view model</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> tmap modes <span style="color: #0000BB;">"plot"</span> - <span style="color: #0000BB; font-weight: bold;">"view"</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> toggle with `tmap::ttm()`</span></span>
@@ -141,7 +144,8 @@ process of setting up the model for a lake in New Zealand.</p>
 </h2>
 <p>The first step is to define the lake data. This includes the location
 of the lake, the depth and area of the lake, and the elevation of the
-lake.</p>
+lake. See <a href="aeme-inputs.html#lake-slot">Lake Slot</a> for
+complete field requirements.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Define the location of the lake</span></span>
 <span><span class="va">lat</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">36.8898</span></span>
@@ -213,22 +217,22 @@ an API key from LINZ.</p>
 <p>You can easily create a key on the LINZ website: <a href="https://data.linz.govt.nz/" class="external-link uri">https://data.linz.govt.nz/</a> or use the function within
 the <code>aemetools</code> package to create one.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.github.io/aemetools/reference/create_linz_key.html" class="external-link">create_linz_key</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.com/aemetools/reference/create_linz_key.html" class="external-link">create_linz_key</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Then adding it to your <code>.Renviron</code> file.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Add the LINZ API key to your .Renviron file</span></span>
-<span><span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.github.io/aemetools/reference/add_linz_key.html" class="external-link">add_linz_key</a></span><span class="op">(</span>key <span class="op">=</span> <span class="st">"your_key_here"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.com/aemetools/reference/add_linz_key.html" class="external-link">add_linz_key</a></span><span class="op">(</span>key <span class="op">=</span> <span class="st">"your_key_here"</span><span class="op">)</span></span></code></pre></div>
 <p>The <code>get_dem_value</code> function will return the elevation of
 the lake in metres above sea level.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Get the elevation of the lake</span></span>
 <span><span class="va">key</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"LINZ_KEY"</span><span class="op">)</span></span>
-<span><span class="va">elevation</span> <span class="op">&lt;-</span> <span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.github.io/aemetools/reference/get_dem_value.html" class="external-link">get_dem_value</a></span><span class="op">(</span>lat <span class="op">=</span> <span class="va">lat</span>, lon <span class="op">=</span> <span class="va">lon</span>, key <span class="op">=</span> <span class="va">key</span><span class="op">)</span></span>
+<span><span class="va">elevation</span> <span class="op">&lt;-</span> <span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.com/aemetools/reference/get_dem_value.html" class="external-link">get_dem_value</a></span><span class="op">(</span>lat <span class="op">=</span> <span class="va">lat</span>, lon <span class="op">=</span> <span class="va">lon</span>, key <span class="op">=</span> <span class="va">key</span><span class="op">)</span></span>
 <span><span class="va">elevation</span> <span class="co"># in metres above sea level</span></span>
-<span><span class="co">#&gt; [1] 29</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 23.296</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">elevation</span></span>
-<span><span class="co">#&gt; [1] 29</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 23.296</span></span></code></pre></div>
 <p>We will now create a list of the lake data. This will be used to
 construct the AEME object.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
@@ -247,8 +251,8 @@ construct the AEME object.</p>
 <div class="section level2">
 <h2 id="time-data">Time data<a class="anchor" aria-label="anchor" href="#time-data"></a>
 </h2>
-<p>The time data is required for the model. This includes the start and
-stop times for the model run.</p>
+<p>The time data defines the simulation period. See <a href="aeme-inputs.html#time-slot">Time Slot</a> for details on date
+formats and spin-up configuration.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Define start and stop times</span></span>
 <span><span class="va">start</span> <span class="op">&lt;-</span> <span class="st">"2020-08-01 00:00:00"</span></span>
@@ -262,6 +266,9 @@ stop times for the model run.</p>
 <div class="section level2">
 <h2 id="input-data">Input data<a class="anchor" aria-label="anchor" href="#input-data"></a>
 </h2>
+<p>The AEME <code>input</code> slot requires meteorological data, a
+hypsograph, and the light extinction coefficient. See <a href="aeme-inputs.html#input-slot">Input Slot</a> for detailed
+requirements.</p>
 <div class="section level3">
 <h3 id="meteorological-data">Meteorological data<a class="anchor" aria-label="anchor" href="#meteorological-data"></a>
 </h3>
@@ -274,10 +281,29 @@ locations around the world. However, its date range is only from
 1900-2021.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Get ERA5 meteorological data</span></span>
-<span><span class="va">met</span> <span class="op">&lt;-</span> <span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.github.io/aemetools/reference/get_era5_isimip_point.html" class="external-link">get_era5_isimip_point</a></span><span class="op">(</span>lat <span class="op">=</span> <span class="va">lat</span>, lon <span class="op">=</span> <span class="va">lon</span>, years <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2021</span><span class="op">)</span></span>
-<span><span class="co">#&gt; INFO [2026-11-01 21:29:16] job submitted</span></span>
-<span><span class="co">#&gt; INFO [2026-11-01 21:29:16] downloading</span></span>
-<span><span class="co">#&gt; INFO [2026-11-01 21:29:18] extracting</span></span></code></pre></div>
+<span><span class="va">met</span> <span class="op">&lt;-</span> <span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.com/aemetools/reference/get_era5_isimip_point.html" class="external-link">get_era5_isimip_point</a></span><span class="op">(</span>lat <span class="op">=</span> <span class="va">lat</span>, lon <span class="op">=</span> <span class="va">lon</span>, years <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2021</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: `get_era5_isimip_point()` was deprecated in aemetools 0.3.0.9000.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Please use `metscale::download_era5_isimip_point()` instead.</span></span>
+<span><span class="co">#&gt; <span style="color: #555555;">This warning is displayed once per session.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #555555;">Call `lifecycle::last_lifecycle_warnings()` to see where this warning was</span></span></span>
+<span><span class="co">#&gt; <span style="color: #555555;">generated.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Submitting job to ISIMIP server (14 files requested)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Job submitted in 1s | id=a36662696a0a74734857e19d532b0b13caacd710 | status=finished</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Server finished preparing 14 files in 0s</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Downloading isimip-download-a36662696a0a74734857e19d532b0b13caacd710.zip</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Downloaded 2.1 MB in 2s (0.9 MB/s)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Extracting archive to C:\Users\RUNNER~1\AppData\Local\Temp\RtmpA3MsMu/isimip-download-a36662696a0a74734857e19d532b0b13caacd710</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Extracted 14 files in 0s</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Reading 7 variables from NetCDF files</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span>   tas: 2 files, 4018 records (1s)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span>   pr: 2 files, 4018 records (1s)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span>   sfcwind: 2 files, 4018 records (1s)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span>   rsds: 2 files, 4018 records (1s)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span>   ps: 2 files, 4018 records (1s)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span>   rlds: 2 files, 4018 records (1s)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span>   hurs: 2 files, 4018 records (1s)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Read all variables in 7s</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Done: 4018 daily records for 7 variables (total 11s)</span></span></code></pre></div>
 <p>View the summary of the meteorological data. The units have been
 converted to more common units used in aquatic ecosystem modelling.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
@@ -297,6 +323,7 @@ converted to more common units used in aquatic ecosystem modelling.</p>
 <span><span class="co">#&gt;  Mean   :187.3   Mean   :101421   Mean   :335.9   Mean   :77.05  </span></span>
 <span><span class="co">#&gt;  3rd Qu.:258.5   3rd Qu.:101927   3rd Qu.:352.8   3rd Qu.:82.67  </span></span>
 <span><span class="co">#&gt;  Max.   :383.9   Max.   :103515   Max.   :419.3   Max.   :95.49</span></span></code></pre></div>
+<p>For details on meteorological variables and derived fields, see <a href="aeme-inputs.html#meteorological-data">Meteorological Data</a>.</p>
 <p>The depth of this lake is 13.07 m, the area is 152343 m2, and the
 light extinction coefficient (Kw) is 1.31 m-1.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
@@ -313,6 +340,8 @@ relationship between the lake area and the lake elevation.</p>
 <p>However, if you do not have hypsograph data, the model will use a
 simple cone-shaped hypsograph based on the lake depth and area. This is
 not ideal, but it will work for this example.</p>
+<p>For complete details on hypsograph requirements and generation, see
+<a href="aeme-inputs.html#input-slot">Input Slot - Hypsograph</a>.</p>
 <p>Required column names for the hypsograph data are <code>area</code>,
 <code>elev</code>, and <code>depth</code>.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
@@ -321,9 +350,9 @@ not ideal, but it will work for this example.</p>
 <span>                         elev <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">elevation</span>, <span class="va">elevation</span> <span class="op">-</span> <span class="va">depth</span><span class="op">)</span>,</span>
 <span>                         depth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="va">depth</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">hypsograph_simple</span></span>
-<span><span class="co">#&gt;       area  elev  depth</span></span>
-<span><span class="co">#&gt; 1 151938.6 29.00   0.00</span></span>
-<span><span class="co">#&gt; 2      0.0 15.93 -13.07</span></span></code></pre></div>
+<span><span class="co">#&gt;       area   elev  depth</span></span>
+<span><span class="co">#&gt; 1 151938.6 23.296   0.00</span></span>
+<span><span class="co">#&gt; 2      0.0 10.226 -13.07</span></span></code></pre></div>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Plot the hypsograph</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
@@ -403,7 +432,7 @@ with default values for inputs not provided.</p>
 <span><span class="co">#&gt; Warning: <span style="color: #BBBB00;">!</span> This <span style="color: #0000BB;">&lt;Aeme&gt;</span> object has no recorded AEME package version.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> It was likely built with an older version of AEME (&lt;0.4.0), or has never been</span></span>
 <span><span class="co">#&gt;   built with `build_aeme()`. Consider rebuilding with `build_aeme()` to keep it</span></span>
-<span><span class="co">#&gt;   in sync with the installed package (0.4.1).</span></span>
+<span><span class="co">#&gt;   in sync with the installed package (0.4.2).</span></span>
 <span><span class="co">#&gt; <span style="color: #555555;">This warning is displayed once per session.</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">AEME not yet built</span> <span style="color: #00BBBB;">──────────────────────────────────────────────────────────</span></span></span>
@@ -412,7 +441,7 @@ with default values for inputs not provided.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Wainamu (ID: 45819)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Lat: -36.89; Lon: 174.47</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Elev: 29m; Depth: 13.07m; Area: 151938.62 m2</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Elev: 23.3m; Depth: 13.07m; Area: 151938.62 m2</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Time</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -487,13 +516,8 @@ step.</p>
 <div class="section level3">
 <h3 id="model-controls">Model controls<a class="anchor" aria-label="anchor" href="#model-controls"></a>
 </h3>
-<p>The model controls are the settings for the AEME ensemble. These are
-read in from a CSV file. The default CSV file is stored within the
-package and can be accessed using the <code>get_model_controls</code>
-function. It has the argument <code>use_bgc</code> which is a logical
-value to indicate whether to simulate the default biogeochemical
-variables with the hydrodynamic variables or just the hydrodynamic
-variables.</p>
+<p>The model controls define which variables to simulate. For details on
+the structure and customization, see <a href="aeme-inputs.html#configuration-slot">Configuration Slot</a>.</p>
 <p>The model controls has the following columns:</p>
 <ul>
 <li>
@@ -525,11 +549,11 @@ variables.</p>
 <div class="section level3">
 <h3 id="build-the-ensemble">Build the ensemble<a class="anchor" aria-label="anchor" href="#build-the-ensemble"></a>
 </h3>
-<p>The <code>build_aeme</code> function will take the AEME object and
-the model controls and build the ensemble. The <code>model</code>
-argument is a character vector of the models to include in the ensemble.
-The models available are <code>dy_cd</code>, <code>glm_aed</code>, and
-<code>gotm_wet</code>.</p>
+<p>The <code>build_aeme</code> function creates model configurations
+from the AEME object. For background on the three models, see <a href="intro-aeme.html#three-models">The Three Models</a>.</p>
+<p>The <code>model</code> argument is a character vector of the models
+to include in the ensemble. The models available are <code>dy_cd</code>,
+<code>glm_aed</code>, and <code>gotm_wet</code>.</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Select models</span></span>
 <span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dy_cd"</span>, <span class="st">"glm_aed"</span>, <span class="st">"gotm_wet"</span><span class="op">)</span></span></code></pre></div>
@@ -541,6 +565,7 @@ The models available are <code>dy_cd</code>, <code>glm_aed</code>, and
 <span><span class="co"># Build ensemble</span></span>
 <span><span class="va">aeme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_aeme.html">build_aeme</a></span><span class="op">(</span>aeme <span class="op">=</span> <span class="va">aeme</span>, model <span class="op">=</span> <span class="va">model</span>, model_controls <span class="op">=</span> <span class="va">model_controls</span>, </span>
 <span>                   path <span class="op">=</span> <span class="va">path</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Created missing directory: D:\a\AEME\AEME\vignettes\aeme</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> `MET_wnduvv`: converted from km/h to m/s.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -563,7 +588,7 @@ The models available are <code>dy_cd</code>, <code>glm_aed</code>, and
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   <span style="color: #00BBBB;">ℹ</span> Optimizing parameters for water balance</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   <span style="color: #00BB00;">✔</span> Optimization Complete: C = 0.001, h_inv = 29, Final RMSE = 0.0675</span></span>
+<span><span class="co">#&gt;   <span style="color: #00BB00;">✔</span> Optimization Complete: C = 0.001, h_inv = 23.3, Final RMSE = 0.0675</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Reusing water level fit for glm_aed (shares evaporation physics with an</span></span>
 <span><span class="co">#&gt; already-fitted model)</span></span>
@@ -572,7 +597,7 @@ The models available are <code>dy_cd</code>, <code>glm_aed</code>, and
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   <span style="color: #00BBBB;">ℹ</span> Optimizing parameters for water balance</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   <span style="color: #00BB00;">✔</span> Optimization Complete: C = 0.001, h_inv = 29, Final RMSE = 0.0551</span></span>
+<span><span class="co">#&gt;   <span style="color: #00BB00;">✔</span> Optimization Complete: C = 0.001, h_inv = 23.3, Final RMSE = 0.0551</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Correcting water balance using estimated outflows (method = 2).</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Building DYRESM-CAEDYM for lake wainamu</span></span>
@@ -595,13 +620,13 @@ The models available are <code>dy_cd</code>, <code>glm_aed</code>, and
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">aeme</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">AEME v0.4.1</span> <span style="color: #00BBBB;">─────────────────────────────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">AEME v0.4.2</span> <span style="color: #00BBBB;">─────────────────────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Lake</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Wainamu (ID: 45819)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Lat: -36.89; Lon: 174.47</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Elev: 29m; Depth: 13.07m; Area: 151938.62 m2</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Elev: 23.3m; Depth: 13.07m; Area: 151938.62 m2</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Time</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -683,8 +708,8 @@ object.</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Run the ensemble</span></span>
 <span><span class="va">aeme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_aeme.html">run_aeme</a></span><span class="op">(</span>aeme <span class="op">=</span> <span class="va">aeme</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Running models... (Have you tried parallelizing?) [2026-11-01 21:29:42]</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> DYRESM-CAEDYM running... [2026-11-01 21:29:42]</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Running models... (Have you tried parallelizing?) [2026-12-23 20:41:57]</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> DYRESM-CAEDYM running... [2026-12-23 20:41:57]</span></span>
 <span><span class="co">#&gt;       ======= createDYref V2.5.0-5 =======</span></span>
 <span><span class="co">#&gt;       netCDF library version:  VERSION of Sep  1 2004 16:00:21 $</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -827,9 +852,9 @@ object.</p>
 <span><span class="co">#&gt;    withdrawal_outflow                                              </span></span>
 <span><span class="co">#&gt;    ======= DYRESM-CAEDYM simulation completed =======</span></span>
 <span><span class="co">#&gt; Stop - Program terminated.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> DYRESM-CAEDYM running... [2026-11-01 21:30:09] <span style="color: #B2B2B2;">[27s]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> DYRESM-CAEDYM running... [2026-12-23 20:42:24] <span style="color: #B2B2B2;">[26.8s]</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-11-01 21:30:09]</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GLM-AED running... [2026-12-23 20:42:24]</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;      Reading configuration from D:\a\AEME\AEME\vignettes\aeme/45819_wainamu/glm_aed/glm4.nml</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt; No 'particles' config, assuming no particles</span></span></span>
@@ -839,7 +864,7 @@ object.</p>
 <span><span class="co"><span style="color: #BB0000;">#&gt;      'sediment' section present, simulating sediment heating</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;      DBG calling initialise_lake</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;      DBG entered initialise_lake</span></span></span>
-<span><span class="co"><span style="color: #BB0000;">#&gt;      DBG init_profiles: num_heights=0 num_depths=2 the_heights=0000000000000000 the_depths=000002497314C120 lake_depth=13.070000</span></span></span>
+<span><span class="co"><span style="color: #BB0000;">#&gt;      DBG init_profiles: num_heights=0 num_depths=2 the_heights=0000000000000000 the_depths=000001E054D24DA0 lake_depth=13.070000</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;      WARNING: Initial profiles problem - expected 0 wd_init_vals entries but got 1</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;      DBG initialise_lake returned</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt; </span></span></span>
@@ -847,7 +872,7 @@ object.</p>
 <span><span class="co">#&gt;     |  General Lake Model (GLM)   Version 4.0.0           |</span></span>
 <span><span class="co">#&gt;     -------------------------------------------------------</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;      glm built using gcc version 16.1.0</span></span>
+<span><span class="co">#&gt;      glm built using gcc version 16.2.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;      nDays= 200; timestep= 3600.000000 (s)</span></span>
 <span><span class="co">#&gt;      Maximum lake depth is 14.070000</span></span>
@@ -856,21 +881,21 @@ object.</p>
 <span><span class="co">#&gt; Heat pump disabled (heat_pump_switch = 0)</span></span>
 <span><span class="co">#&gt; Oxygenation disabled</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;      Wall clock start time :  Sun Nov  1 21:30:09 2026</span></span>
+<span><span class="co">#&gt;      Wall clock start time :  Wed Dec 23 20:42:24 2026</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;      Simulation begins...</span></span>
 <span><span class="co">#&gt;      Running day  2459061, 0.30% of days complete     Running day  2459062, 0.60% of days complete     Running day  2459063, 0.89% of days complete     Running day  2459064, 1.19% of days complete     Running day  2459065, 1.49% of days complete     Running day  2459066, 1.79% of days complete     Running day  2459067, 2.08% of days complete     Running day  2459068, 2.38% of days complete     Running day  2459069, 2.68% of days complete     Running day  2459070, 2.98% of days complete     Running day  2459071, 3.27% of days complete     Running day  2459072, 3.57% of days complete     Running day  2459073, 3.87% of days complete     Running day  2459074, 4.17% of days complete     Running day  2459075, 4.46% of days complete     Running day  2459076, 4.76% of days complete     Running day  2459077, 5.06% of days complete     Running day  2459078, 5.36% of days complete     Running day  2459079, 5.65% of days complete     Running day  2459080, 5.95% of days complete     Running day  2459081, 6.25% of days complete     Running day  2459082, 6.55% of days complete     Running day  2459083, 6.85% of days complete     Running day  2459084, 7.14% of days complete     Running day  2459085, 7.44% of days complete     Running day  2459086, 7.74% of days complete     Running day  2459087, 8.04% of days complete     Running day  2459088, 8.33% of days complete     Running day  2459089, 8.63% of days complete     Running day  2459090, 8.93% of days complete     Running day  2459091, 9.23% of days complete     Running day  2459092, 9.52% of days complete     Running day  2459093, 9.82% of days complete     Running day  2459094, 10.12% of days complete     Running day  2459095, 10.42% of days complete     Running day  2459096, 10.71% of days complete     Running day  2459097, 11.01% of days complete     Running day  2459098, 11.31% of days complete     Running day  2459099, 11.61% of days complete     Running day  2459100, 11.90% of days complete     Running day  2459101, 12.20% of days complete     Running day  2459102, 12.50% of days complete     Running day  2459103, 12.80% of days complete     Running day  2459104, 13.10% of days complete     Running day  2459105, 13.39% of days complete     Running day  2459106, 13.69% of days complete     Running day  2459107, 13.99% of days complete     Running day  2459108, 14.29% of days complete     Running day  2459109, 14.58% of days complete     Running day  2459110, 14.88% of days complete     Running day  2459111, 15.18% of days complete     Running day  2459112, 15.48% of days complete     Running day  2459113, 15.77% of days complete     Running day  2459114, 16.07% of days complete     Running day  2459115, 16.37% of days complete     Running day  2459116, 16.67% of days complete     Running day  2459117, 16.96% of days complete     Running day  2459118, 17.26% of days complete     Running day  2459119, 17.56% of days complete     Running day  2459120, 17.86% of days complete     Running day  2459121, 18.15% of days complete     Running day  2459122, 18.45% of days complete     Running day  2459123, 18.75% of days complete     Running day  2459124, 19.05% of days complete     Running day  2459125, 19.35% of days complete     Running day  2459126, 19.64% of days complete     Running day  2459127, 19.94% of days complete     Running day  2459128, 20.24% of days complete     Running day  2459129, 20.54% of days complete     Running day  2459130, 20.83% of days complete     Running day  2459131, 21.13% of days complete     Running day  2459132, 21.43% of days complete     Running day  2459133, 21.73% of days complete     Running day  2459134, 22.02% of days complete     Running day  2459135, 22.32% of days complete     Running day  2459136, 22.62% of days complete     Running day  2459137, 22.92% of days complete     Running day  2459138, 23.21% of days complete     Running day  2459139, 23.51% of days complete     Running day  2459140, 23.81% of days complete     Running day  2459141, 24.11% of days complete     Running day  2459142, 24.40% of days complete     Running day  2459143, 24.70% of days complete     Running day  2459144, 25.00% of days complete     Running day  2459145, 25.30% of days complete     Running day  2459146, 25.60% of days complete     Running day  2459147, 25.89% of days complete     Running day  2459148, 26.19% of days complete     Running day  2459149, 26.49% of days complete     Running day  2459150, 26.79% of days complete     Running day  2459151, 27.08% of days complete     Running day  2459152, 27.38% of days complete     Running day  2459153, 27.68% of days complete     Running day  2459154, 27.98% of days complete     Running day  2459155, 28.27% of days complete     Running day  2459156, 28.57% of days complete     Running day  2459157, 28.87% of days complete     Running day  2459158, 29.17% of days complete     Running day  2459159, 29.46% of days complete     Running day  2459160, 29.76% of days complete     Running day  2459161, 30.06% of days complete     Running day  2459162, 30.36% of days complete     Running day  2459163, 30.65% of days complete     Running day  2459164, 30.95% of days complete     Running day  2459165, 31.25% of days complete     Running day  2459166, 31.55% of days complete     Running day  2459167, 31.85% of days complete     Running day  2459168, 32.14% of days complete     Running day  2459169, 32.44% of days complete     Running day  2459170, 32.74% of days complete     Running day  2459171, 33.04% of days complete     Running day  2459172, 33.33% of days complete     Running day  2459173, 33.63% of days complete     Running day  2459174, 33.93% of days complete     Running day  2459175, 34.23% of days complete     Running day  2459176, 34.52% of days complete     Running day  2459177, 34.82% of days complete     Running day  2459178, 35.12% of days complete     Running day  2459179, 35.42% of days complete     Running day  2459180, 35.71% of days complete     Running day  2459181, 36.01% of days complete     Running day  2459182, 36.31% of days complete     Running day  2459183, 36.61% of days complete     Running day  2459184, 36.90% of days complete     Running day  2459185, 37.20% of days complete     Running day  2459186, 37.50% of days complete     Running day  2459187, 37.80% of days complete     Running day  2459188, 38.10% of days complete     Running day  2459189, 38.39% of days complete     Running day  2459190, 38.69% of days complete     Running day  2459191, 38.99% of days complete     Running day  2459192, 39.29% of days complete     Running day  2459193, 39.58% of days complete     Running day  2459194, 39.88% of days complete     Running day  2459195, 40.18% of days complete     Running day  2459196, 40.48% of days complete     Running day  2459197, 40.77% of days complete     Running day  2459198, 41.07% of days complete     Running day  2459199, 41.37% of days complete     Running day  2459200, 41.67% of days complete     Running day  2459201, 41.96% of days complete     Running day  2459202, 42.26% of days complete     Running day  2459203, 42.56% of days complete     Running day  2459204, 42.86% of days complete     Running day  2459205, 43.15% of days complete     Running day  2459206, 43.45% of days complete     Running day  2459207, 43.75% of days complete     Running day  2459208, 44.05% of days complete     Running day  2459209, 44.35% of days complete     Running day  2459210, 44.64% of days complete     Running day  2459211, 44.94% of days complete     Running day  2459212, 45.24% of days complete     Running day  2459213, 45.54% of days complete     Running day  2459214, 45.83% of days complete     Running day  2459215, 46.13% of days complete     Running day  2459216, 46.43% of days complete     Running day  2459217, 46.73% of days complete     Running day  2459218, 47.02% of days complete     Running day  2459219, 47.32% of days complete     Running day  2459220, 47.62% of days complete     Running day  2459221, 47.92% of days complete     Running day  2459222, 48.21% of days complete     Running day  2459223, 48.51% of days complete     Running day  2459224, 48.81% of days complete     Running day  2459225, 49.11% of days complete     Running day  2459226, 49.40% of days complete     Running day  2459227, 49.70% of days complete     Running day  2459228, 50.00% of days complete     Running day  2459229, 50.30% of days complete     Running day  2459230, 50.60% of days complete     Running day  2459231, 50.89% of days complete     Running day  2459232, 51.19% of days complete     Running day  2459233, 51.49% of days complete     Running day  2459234, 51.79% of days complete     Running day  2459235, 52.08% of days complete     Running day  2459236, 52.38% of days complete     Running day  2459237, 52.68% of days complete     Running day  2459238, 52.98% of days complete     Running day  2459239, 53.27% of days complete     Running day  2459240, 53.57% of days complete     Running day  2459241, 53.87% of days complete     Running day  2459242, 54.17% of days complete     Running day  2459243, 54.46% of days complete     Running day  2459244, 54.76% of days complete     Running day  2459245, 55.06% of days complete     Running day  2459246, 55.36% of days complete     Running day  2459247, 55.65% of days complete     Running day  2459248, 55.95% of days complete     Running day  2459249, 56.25% of days complete     Running day  2459250, 56.55% of days complete     Running day  2459251, 56.85% of days complete     Running day  2459252, 57.14% of days complete     Running day  2459253, 57.44% of days complete     Running day  2459254, 57.74% of days complete     Running day  2459255, 58.04% of days complete     Running day  2459256, 58.33% of days complete     Running day  2459257, 58.63% of days complete     Running day  2459258, 58.93% of days complete     Running day  2459259, 59.23% of days complete     Running day  2459260, 59.52% of days complete     Running day  2459261, 59.82% of days complete     Running day  2459262, 60.12% of days complete     Running day  2459263, 60.42% of days complete     Running day  2459264, 60.71% of days complete     Running day  2459265, 61.01% of days complete     Running day  2459266, 61.31% of days complete     Running day  2459267, 61.61% of days complete     Running day  2459268, 61.90% of days complete     Running day  2459269, 62.20% of days complete     Running day  2459270, 62.50% of days complete     Running day  2459271, 62.80% of days complete     Running day  2459272, 63.10% of days complete     Running day  2459273, 63.39% of days complete     Running day  2459274, 63.69% of days complete     Running day  2459275, 63.99% of days complete     Running day  2459276, 64.29% of days complete     Running day  2459277, 64.58% of days complete     Running day  2459278, 64.88% of days complete     Running day  2459279, 65.18% of days complete     Running day  2459280, 65.48% of days complete     Running day  2459281, 65.77% of days complete     Running day  2459282, 66.07% of days complete     Running day  2459283, 66.37% of days complete     Running day  2459284, 66.67% of days complete     Running day  2459285, 66.96% of days complete     Running day  2459286, 67.26% of days complete     Running day  2459287, 67.56% of days complete     Running day  2459288, 67.86% of days complete     Running day  2459289, 68.15% of days complete     Running day  2459290, 68.45% of days complete     Running day  2459291, 68.75% of days complete     Running day  2459292, 69.05% of days complete     Running day  2459293, 69.35% of days complete     Running day  2459294, 69.64% of days complete     Running day  2459295, 69.94% of days complete     Running day  2459296, 70.24% of days complete     Running day  2459297, 70.54% of days complete     Running day  2459298, 70.83% of days complete     Running day  2459299, 71.13% of days complete     Running day  2459300, 71.43% of days complete     Running day  2459301, 71.73% of days complete     Running day  2459302, 72.02% of days complete     Running day  2459303, 72.32% of days complete     Running day  2459304, 72.62% of days complete     Running day  2459305, 72.92% of days complete     Running day  2459306, 73.21% of days complete     Running day  2459307, 73.51% of days complete     Running day  2459308, 73.81% of days complete     Running day  2459309, 74.11% of days complete     Running day  2459310, 74.40% of days complete     Running day  2459311, 74.70% of days complete     Running day  2459312, 75.00% of days complete     Running day  2459313, 75.30% of days complete     Running day  2459314, 75.60% of days complete     Running day  2459315, 75.89% of days complete     Running day  2459316, 76.19% of days complete     Running day  2459317, 76.49% of days complete     Running day  2459318, 76.79% of days complete     Running day  2459319, 77.08% of days complete     Running day  2459320, 77.38% of days complete     Running day  2459321, 77.68% of days complete     Running day  2459322, 77.98% of days complete     Running day  2459323, 78.27% of days complete     Running day  2459324, 78.57% of days complete     Running day  2459325, 78.87% of days complete     Running day  2459326, 79.17% of days complete     Running day  2459327, 79.46% of days complete     Running day  2459328, 79.76% of days complete     Running day  2459329, 80.06% of days complete     Running day  2459330, 80.36% of days complete     Running day  2459331, 80.65% of days complete     Running day  2459332, 80.95% of days complete     Running day  2459333, 81.25% of days complete     Running day  2459334, 81.55% of days complete     Running day  2459335, 81.85% of days complete     Running day  2459336, 82.14% of days complete     Running day  2459337, 82.44% of days complete     Running day  2459338, 82.74% of days complete     Running day  2459339, 83.04% of days complete     Running day  2459340, 83.33% of days complete     Running day  2459341, 83.63% of days complete     Running day  2459342, 83.93% of days complete     Running day  2459343, 84.23% of days complete     Running day  2459344, 84.52% of days complete     Running day  2459345, 84.82% of days complete     Running day  2459346, 85.12% of days complete     Running day  2459347, 85.42% of days complete     Running day  2459348, 85.71% of days complete     Running day  2459349, 86.01% of days complete     Running day  2459350, 86.31% of days complete     Running day  2459351, 86.61% of days complete     Running day  2459352, 86.90% of days complete     Running day  2459353, 87.20% of days complete     Running day  2459354, 87.50% of days complete     Running day  2459355, 87.80% of days complete     Running day  2459356, 88.10% of days complete     Running day  2459357, 88.39% of days complete     Running day  2459358, 88.69% of days complete     Running day  2459359, 88.99% of days complete     Running day  2459360, 89.29% of days complete     Running day  2459361, 89.58% of days complete     Running day  2459362, 89.88% of days complete     Running day  2459363, 90.18% of days complete     Running day  2459364, 90.48% of days complete     Running day  2459365, 90.77% of days complete     Running day  2459366, 91.07% of days complete     Running day  2459367, 91.37% of days complete     Running day  2459368, 91.67% of days complete     Running day  2459369, 91.96% of days complete     Running day  2459370, 92.26% of days complete     Running day  2459371, 92.56% of days complete     Running day  2459372, 92.86% of days complete     Running day  2459373, 93.15% of days complete     Running day  2459374, 93.45% of days complete     Running day  2459375, 93.75% of days complete     Running day  2459376, 94.05% of days complete     Running day  2459377, 94.35% of days complete     Running day  2459378, 94.64% of days complete     Running day  2459379, 94.94% of days complete     Running day  2459380, 95.24% of days complete     Running day  2459381, 95.54% of days complete     Running day  2459382, 95.83% of days complete     Running day  2459383, 96.13% of days complete     Running day  2459384, 96.43% of days complete     Running day  2459385, 96.73% of days complete     Running day  2459386, 97.02% of days complete     Running day  2459387, 97.32% of days complete     Running day  2459388, 97.62% of days complete     Running day  2459389, 97.92% of days complete     Running day  2459390, 98.21% of days complete     Running day  2459391, 98.51% of days complete     Running day  2459392, 98.81% of days complete     Running day  2459393, 99.11% of days complete     Running day  2459394, 99.40% of days complete     Running day  2459395, 99.70% of days complete</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;      Wall clock finish time : Sun Nov  1 21:30:10 2026</span></span>
+<span><span class="co">#&gt;      Wall clock finish time : Wed Dec 23 20:42:25 2026</span></span>
 <span><span class="co">#&gt;      Wall clock runtime was 1 seconds : 00:00:01 [hh:mm:ss]</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     Model Run Complete</span></span>
 <span><span class="co">#&gt;     -------------------------------------------------------</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-11-01 21:30:10] <span style="color: #B2B2B2;">[472ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GLM-AED running... [2026-12-23 20:42:25] <span style="color: #B2B2B2;">[502ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GOTM-WET running... [2026-11-01 21:30:10]</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> GOTM-WET running... [2026-12-23 20:42:25]</span></span>
 <span><span class="co">#&gt; <span style="color: #BB0000;"> ------------------------------------------------------------------------</span></span></span>
-<span><span class="co"><span style="color: #BB0000;">#&gt;  GOTM started on 2026/11/01 at 21:30:10</span></span></span>
+<span><span class="co"><span style="color: #BB0000;">#&gt;  GOTM started on 2026/12/23 at 20:42:25</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;  ------------------------------------------------------------------------</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;     init_gotm</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;  ------------------------------------------------------------------------</span></span></span>
@@ -1289,7 +1314,7 @@ object.</p>
 <span><span class="co"><span style="color: #BB0000;">#&gt;         done.</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;     clean_tridiagonal</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;  ------------------------------------------------------------------------</span></span></span>
-<span><span class="co"><span style="color: #BB0000;">#&gt;  GOTM finished on 2026/11/01 at 21:30:10</span></span></span>
+<span><span class="co"><span style="color: #BB0000;">#&gt;  GOTM finished on 2026/12/23 at 20:42:25</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;  ------------------------------------------------------------------------</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;  CPU time:                      0.5312500      seconds</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;  Simulated time/CPU time:        54482823.5294118     </span></span></span>
@@ -1304,9 +1329,9 @@ object.</p>
 <span><span class="co"><span style="color: #BB0000;">#&gt;  ------------------------------------------------------------------------</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt;  Compiler: Intel 2021.8.0.20221119</span></span></span>
 <span><span class="co"><span style="color: #BB0000;">#&gt; </span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GOTM-WET running... [2026-11-01 21:30:10] <span style="color: #B2B2B2;">[571ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> GOTM-WET running... [2026-12-23 20:42:25] <span style="color: #B2B2B2;">[556ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Model run complete! [2026-11-01 21:30:10]<span style="color: #BBBB00;">!</span> The following variables are not available in model gotm_wet: RAD_extc</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Model run complete! [2026-12-23 20:42:25]<span style="color: #BBBB00;">!</span> The following variables are not available in model gotm_wet: RAD_extc</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="view-the-output">View the output<a class="anchor" aria-label="anchor" href="#view-the-output"></a>
@@ -1356,6 +1381,251 @@ reproducible workflow.</p>
 <span>  <span class="fu"><a href="../reference/add_param.html">add_param</a></span><span class="op">(</span>param <span class="op">=</span> <span class="va">param</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu"><a href="../reference/build_aeme.html">build_aeme</a></span><span class="op">(</span>model <span class="op">=</span> <span class="va">model</span>, use_bgc <span class="op">=</span> <span class="cn">TRUE</span>, path <span class="op">=</span> <span class="va">path</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu"><a href="../reference/run_aeme.html">run_aeme</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="troubleshooting">Troubleshooting<a class="anchor" aria-label="anchor" href="#troubleshooting"></a>
+</h2>
+<p>Common issues and solutions when setting up AEME:</p>
+<div class="section level3">
+<h3 id="model-build-errors">Model Build Errors<a class="anchor" aria-label="anchor" href="#model-build-errors"></a>
+</h3>
+<p><strong>Error: “Hypsograph elevation range does not include initial
+depth”</strong></p>
+<ul>
+<li>
+<strong>Solution</strong>: Ensure your hypsograph spans from below
+the lake bottom to above the maximum expected water level. Use
+<code>ext_elev</code> parameter in <code><a href="../reference/generate_hypsograph.html">generate_hypsograph()</a></code> or
+add rows to your hypsograph.</li>
+</ul>
+<p><strong>Error: “Missing required meteorological
+variables”</strong></p>
+<ul>
+<li>
+<strong>Solution</strong>: Check your meteorological data has the
+required columns: <code>Date</code>, <code>MET_tmpair</code>,
+<code>MET_wndspd</code>, <code>MET_radswd</code>. See <a href="aeme-inputs.html#meteorological-data">Meteorological Data</a> for
+details.</li>
+</ul>
+<p><strong>Error: “Outflow elevation outside hypsograph
+range”</strong></p>
+<ul>
+<li>
+<strong>Solution</strong>: Verify outlet elevations fall within your
+hypsograph elevation range. Use <code>-1</code> for surface
+outlets.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="model-run-errors">Model Run Errors<a class="anchor" aria-label="anchor" href="#model-run-errors"></a>
+</h3>
+<p><strong>Error: “Model failed to run”</strong></p>
+<ul>
+<li>
+<strong>Check</strong>: Timestep may be too large for stability</li>
+<li>
+<strong>Check</strong>: Initial conditions may be unrealistic<br>
+</li>
+<li>
+<strong>Check</strong>: Meteorological data has no gaps or
+unrealistic values</li>
+<li>
+<strong>Solution</strong>: Run with <code>verbose = TRUE</code> to
+see detailed error messages</li>
+</ul>
+<p><strong>Warning: “Simulated water level outside hypsograph
+range”</strong></p>
+<ul>
+<li>
+<strong>Solution</strong>: Extend hypsograph range using
+<code>ext_elev</code> parameter or check water balance inputs</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="data-quality-issues">Data Quality Issues<a class="anchor" aria-label="anchor" href="#data-quality-issues"></a>
+</h3>
+<p><strong>Unrealistic model output</strong></p>
+<ul>
+<li>
+<strong>Check</strong>: Light extinction coefficient (Kw) is
+appropriate for lake type</li>
+<li>
+<strong>Check</strong>: Hypsograph is realistic (not just a simple
+cone)</li>
+<li>
+<strong>Check</strong>: Meteorological data units are correct</li>
+<li>
+<strong>Check</strong>: Inflow/outflow magnitudes are
+reasonable</li>
+</ul>
+<p><strong>Models diverge significantly</strong></p>
+<ul>
+<li>
+<strong>Expected</strong>: Some divergence is normal due to
+different physics (see <a href="intro-aeme.html#ensemble-approach">Ensemble Approach</a>)</li>
+<li>
+<strong>Check</strong>: Ensure all models use the same inputs</li>
+<li>
+<strong>Consider</strong>: Different models may be appropriate for
+different lake types</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="getting-help">Getting Help<a class="anchor" aria-label="anchor" href="#getting-help"></a>
+</h3>
+<p>If you encounter issues not covered here:</p>
+<ol style="list-style-type: decimal">
+<li>Check the <a href="https://github.com/limnotrack/AEME/issues" class="external-link">AEME
+GitHub Issues</a>
+</li>
+<li>Review the comprehensive <a href="aeme-inputs.html">AEME Inputs</a>
+reference</li>
+<li>Open a new issue with a reproducible example</li>
+</ol>
+</div>
+</div>
+<div class="section level2">
+<h2 id="next-steps">Next Steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
+</h2>
+<p>Now that you have a working AEME ensemble, consider these
+extensions:</p>
+<div class="section level3">
+<h3 id="model-calibration-and-sensitivity-analysis">Model Calibration and Sensitivity Analysis<a class="anchor" aria-label="anchor" href="#model-calibration-and-sensitivity-analysis"></a>
+</h3>
+<p>Use the <a href="https://github.com/limnotrack/aemetools" class="external-link">aemetools</a> package
+for:</p>
+<ul>
+<li>
+<strong>Automated calibration</strong>: Optimize parameters against
+observations</li>
+<li>
+<strong>Sensitivity analysis</strong>: Identify influential
+parameters</li>
+<li>
+<strong>Uncertainty quantification</strong>: Ensemble-based
+uncertainty estimates</li>
+</ul>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://limnotrack.com/aemetools/" class="external-link">aemetools</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Calibrate GLM-AED</span></span>
+<span><span class="va">calib_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://limnotrack.com/aemetools/reference/calib_aeme.html" class="external-link">calib_aeme</a></span><span class="op">(</span></span>
+<span>  aeme <span class="op">=</span> <span class="va">aeme</span>,</span>
+<span>  param <span class="op">=</span> <span class="va">param</span>,</span>
+<span>  model <span class="op">=</span> <span class="st">"glm_aed"</span>,</span>
+<span>  vars_sim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HYD_temp"</span>, <span class="st">"CHM_oxy"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Sensitivity analysis</span></span>
+<span><span class="va">sa_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://limnotrack.com/aemetools/reference/sa_aeme.html" class="external-link">sa_aeme</a></span><span class="op">(</span></span>
+<span>  aeme <span class="op">=</span> <span class="va">aeme</span>,</span>
+<span>  param <span class="op">=</span> <span class="va">param</span>,</span>
+<span>  model <span class="op">=</span> <span class="st">"glm_aed"</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"sobol"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>See the <a href="https://limnotrack.github.io/aemetools/" class="external-link">aemetools
+documentation</a> for details.</p>
+</div>
+<div class="section level3">
+<h3 id="advanced-applications">Advanced Applications<a class="anchor" aria-label="anchor" href="#advanced-applications"></a>
+</h3>
+<p>Explore additional AEME features:</p>
+<div class="section level4">
+<h4 id="water-balance-estimation">Water Balance Estimation<a class="anchor" aria-label="anchor" href="#water-balance-estimation"></a>
+</h4>
+<p>Estimate unknown inflows/outflows from water level observations:</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">aeme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_aeme.html">build_aeme</a></span><span class="op">(</span></span>
+<span>  aeme <span class="op">=</span> <span class="va">aeme</span>,</span>
+<span>  model <span class="op">=</span> <span class="va">model</span>,</span>
+<span>  model_controls <span class="op">=</span> <span class="va">model_controls</span>,</span>
+<span>  path <span class="op">=</span> <span class="va">path</span>,</span>
+<span>  wb_method <span class="op">=</span> <span class="fl">2</span>,  <span class="co"># Estimate outflows</span></span>
+<span>  use_wbal <span class="op">=</span> <span class="st">"obs"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>See <code>vignette("rotoehu-water-balance")</code> for a complete
+example.</p>
+</div>
+<div class="section level4">
+<h4 id="reservoir-applications">Reservoir Applications<a class="anchor" aria-label="anchor" href="#reservoir-applications"></a>
+</h4>
+<p>For reservoirs with multiple outlets and selective withdrawal:</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Add multiple outlets at different depths</span></span>
+<span><span class="va">aeme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/add_outflows.html">add_outflows</a></span><span class="op">(</span></span>
+<span>  <span class="va">aeme</span>,</span>
+<span>  data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    spillway <span class="op">=</span> <span class="va">spillway_data</span>,</span>
+<span>    penstock <span class="op">=</span> <span class="va">penstock_data</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  elevation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    spillway <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>,      <span class="co"># Surface</span></span>
+<span>    penstock <span class="op">=</span> <span class="fl">130</span>      <span class="co"># Deep outlet</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>See <code>vignette("reservoir-aeme")</code> for details.</p>
+</div>
+<div class="section level4">
+<h4 id="scenario-analysis">Scenario Analysis<a class="anchor" aria-label="anchor" href="#scenario-analysis"></a>
+</h4>
+<p>Test management scenarios by modifying inputs:</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Scenario 1: Increased nutrient loading</span></span>
+<span><span class="va">aeme_scenario1</span> <span class="op">&lt;-</span> <span class="va">aeme</span></span>
+<span><span class="va">inf_data_enriched</span> <span class="op">&lt;-</span> <span class="va">inf_data</span></span>
+<span><span class="va">inf_data_enriched</span><span class="op">$</span><span class="va">stream</span><span class="op">$</span><span class="va">PHS_frp</span> <span class="op">&lt;-</span> <span class="va">inf_data</span><span class="op">$</span><span class="va">stream</span><span class="op">$</span><span class="va">PHS_frp</span> <span class="op">*</span> <span class="fl">2</span></span>
+<span><span class="va">aeme_scenario1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/add_inflows.html">add_inflows</a></span><span class="op">(</span><span class="va">aeme_scenario1</span>, data <span class="op">=</span> <span class="va">inf_data_enriched</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Scenario 2: Climate change (+2°C)</span></span>
+<span><span class="va">met_future</span> <span class="op">&lt;-</span> <span class="va">met</span></span>
+<span><span class="va">met_future</span><span class="op">$</span><span class="va">MET_tmpair</span> <span class="op">&lt;-</span> <span class="va">met_future</span><span class="op">$</span><span class="va">MET_tmpair</span> <span class="op">+</span> <span class="fl">2</span></span>
+<span><span class="va">aeme_scenario2</span> <span class="op">&lt;-</span> <span class="va">aeme</span></span>
+<span><span class="fu"><a href="../reference/input.html">input</a></span><span class="op">(</span><span class="va">aeme_scenario2</span><span class="op">)</span><span class="op">$</span><span class="va">meteo</span> <span class="op">&lt;-</span> <span class="va">met_future</span></span>
+<span></span>
+<span><span class="co"># Run scenarios</span></span>
+<span><span class="va">aeme_scenario1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_aeme.html">run_aeme</a></span><span class="op">(</span><span class="va">aeme_scenario1</span><span class="op">)</span></span>
+<span><span class="va">aeme_scenario2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_aeme.html">run_aeme</a></span><span class="op">(</span><span class="va">aeme_scenario2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Compare results</span></span>
+<span><span class="fu"><a href="../reference/plot_output.html">plot_output</a></span><span class="op">(</span><span class="va">aeme_scenario1</span>, var_sim <span class="op">=</span> <span class="st">"PHY_tchla"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_output.html">plot_output</a></span><span class="op">(</span><span class="va">aeme_scenario2</span>, var_sim <span class="op">=</span> <span class="st">"HYD_temp"</span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level3">
+<h3 id="related-vignettes">Related Vignettes<a class="anchor" aria-label="anchor" href="#related-vignettes"></a>
+</h3>
+<ul>
+<li>
+<a href="intro-aeme.html">Introduction to AEME</a> - Models,
+ensemble approach, and theory</li>
+<li>
+<a href="aeme-inputs.html">AEME Inputs</a> - Comprehensive reference
+for all inputs</li>
+<li>
+<a href="articles/reservoir-aeme.html">Reservoir Example</a> -
+Multi-outlet reservoir</li>
+<li>
+<a href="articles/rotoehu-water-balance.html">Water Balance</a> -
+Estimating unknown flows</li>
+<li>
+<a href="articles/lernzmp-aeme.html">LERNZmp Application</a> -
+Multi-lake ensemble modeling</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="additional-resources">Additional Resources<a class="anchor" aria-label="anchor" href="#additional-resources"></a>
+</h3>
+<ul>
+<li><a href="https://github.com/limnotrack/AEME" class="external-link">AEME GitHub</a></li>
+<li><a href="https://github.com/limnotrack/aemetools" class="external-link">aemetools
+package</a></li>
+<li><a href="https://aquatic.science.uwa.edu.au/research/models/GLM/" class="external-link">GLM-AED
+documentation</a></li>
+<li><a href="https://gotm.net/" class="external-link">GOTM documentation</a></li>
+<li><a href="https://limnotrack.shinyapps.io/LERNZmp/" class="external-link">LERNZmp
+platform</a></li>
+</ul>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

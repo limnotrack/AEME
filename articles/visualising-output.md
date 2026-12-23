@@ -159,6 +159,11 @@ faceted by hydrological year):
 ``` r
 
 plot_met_tile(aeme, var_inp = "MET_tmpair")
+#> Warning: The `var_inp` argument of `plot_met_tile()` is deprecated as of AEME 0.3.2.
+#> ℹ Please use the `var_aeme` argument instead.
+#> This warning is displayed once per session.
+#> Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+#> generated.
 ```
 
 ![](visualising-output_files/figure-html/plot-met-tile-1.png)
@@ -207,7 +212,7 @@ what every other `plot_*` function on this page is ultimately built on:
 outfile <- get_model_outfile(aeme, model = "glm_aed")$glm_aed
 outfile
 #>                                                                                         output 
-#> "C:/Users/runneradmin/AppData/Local/Temp/Rtmpuy7hbM/LID45819_wainamu/glm_aed/output/output.nc"
+#> "C:/Users/runneradmin/AppData/Local/Temp/Rtmpq0W5wc/LID45819_wainamu/glm_aed/output/output.nc"
 ```
 
 [`read_glm_output()`](https://limnotrack.com/AEME/reference/read_glm_output.md)
@@ -246,7 +251,7 @@ raw
 ``` r
 
 plot_model_output(raw, var_sim = "OXY_oxy")
-#> Warning: Removed 89626 rows containing missing values or values outside the scale range
+#> Warning: Removed 32985 rows containing missing values or values outside the scale range
 #> (`geom_col()`).
 ```
 
@@ -304,10 +309,10 @@ head(output(aeme_summ))
 #>         Date   model var_aeme  layer  stat  value
 #> 1 2020-08-01 glm_aed  CAR_doc bottom value     NA
 #> 2 2020-08-02 glm_aed  CAR_doc bottom value 0.4902
-#> 3 2020-08-03 glm_aed  CAR_doc bottom value 0.4765
-#> 4 2020-08-04 glm_aed  CAR_doc bottom value 0.4638
-#> 5 2020-08-05 glm_aed  CAR_doc bottom value 0.4542
-#> 6 2020-08-06 glm_aed  CAR_doc bottom value 0.4563
+#> 3 2020-08-03 glm_aed  CAR_doc bottom value 0.4766
+#> 4 2020-08-04 glm_aed  CAR_doc bottom value 0.4639
+#> 5 2020-08-05 glm_aed  CAR_doc bottom value 0.4595
+#> 6 2020-08-06 glm_aed  CAR_doc bottom value 0.4564
 ```
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
@@ -355,7 +360,7 @@ It is a fraction of the size of the full object:
 format(object.size(aeme_summ), units = "Kb")
 #> [1] "2591.5 Kb"
 format(object.size(aeme), units = "Kb")
-#> [1] "4049.5 Kb"
+#> [1] "3607.2 Kb"
 ```
 
 Store it with

@@ -485,11 +485,11 @@ res_bgc <- assess_spin_up(
 #>   value.
 #> ℹ Check raw data or unit conversion for this variable.
 res_bgc$summary
-#>   spin_up     var       spread drift   spread_cv drift_cv
-#> 1     365 CHM_oxy 1.626384e-02     0 0.001577701        0
-#> 2     365 NIT_amm 6.259502e-05     0 0.019009885        0
-#> 3     365 NIT_nit 3.235052e-05     0 0.023964097        0
-#> 4     365 PHS_frp 0.000000e+00     0 0.000000000        0
+#>   spin_up     var       spread drift    spread_cv drift_cv
+#> 1     365 CHM_oxy 2.147898e-03     0 0.0001998912        0
+#> 2     365 NIT_amm 4.123930e-06     0 0.0027329923        0
+#> 3     365 NIT_nit 8.247861e-06     0 0.0039720233        0
+#> 4     365 PHS_frp 0.000000e+00     0 0.0000000000        0
 res_bgc$recommended
 #> CHM_oxy PHS_frp NIT_nit NIT_amm overall 
 #>     365     365     365     365     365
@@ -567,6 +567,8 @@ will stop at `check_time()`.
 perturbs only the initial state. It is not a full uncertainty or
 sensitivity analysis – for forcing and parameter sensitivity see
 `vignette("testing-parameters")` and the `aemetools` package
-(`run_aeme_param()`, `sa_aeme()`, `calib_aeme()`). To propagate
-parameter uncertainty through the model as an ensemble, see
+([`run_aeme_param()`](https://limnotrack.com/aemetools/reference/run_aeme_param.html),
+[`sa_aeme()`](https://limnotrack.com/aemetools/reference/sa_aeme.html),
+[`calib_aeme()`](https://limnotrack.com/aemetools/reference/calib_aeme.html)).
+To propagate parameter uncertainty through the model as an ensemble, see
 `vignette("parameter-uncertainty")`.

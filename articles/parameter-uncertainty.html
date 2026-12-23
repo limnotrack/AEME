@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">AEME</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,7 +106,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Parameter uncertainty with ensembles</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/main/vignettes/articles/parameter-uncertainty.Rmd" class="external-link"><code>vignettes/articles/parameter-uncertainty.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/limnotrack/AEME/blob/dev/vignettes/articles/parameter-uncertainty.Rmd" class="external-link"><code>vignettes/articles/parameter-uncertainty.Rmd</code></a></small>
       <div class="d-none name"><code>parameter-uncertainty.Rmd</code></div>
     </div>
 
@@ -194,7 +194,7 @@ bloom; for this lake we narrow it:</p>
 <code class="sourceCode R"><span><span class="va">param</span><span class="op">$</span><span class="va">max</span><span class="op">[</span><span class="va">param</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"light/Kw"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1.5</span></span>
 <span><span class="va">aeme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/add_param.html">add_param</a></span><span class="op">(</span><span class="va">aeme</span>, <span class="va">param</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: <span style="color: #BBBB00;">!</span> This <span style="color: #0000BB;">&lt;Aeme&gt;</span> object was built with AEME 0.4.0, but the installed version is</span></span>
-<span><span class="co">#&gt;   0.4.1.</span></span>
+<span><span class="co">#&gt;   0.4.2.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Consider rebuilding with `build_aeme()` if you encounter unexpected</span></span>
 <span><span class="co">#&gt;   behaviour.</span></span>
 <span><span class="co">#&gt; <span style="color: #555555;">This warning is displayed once per session.</span></span></span></code></pre></div>
@@ -425,15 +425,15 @@ iterative ensemble smoother does not return a single “best” parameter
 set: it returns a whole ensemble of parameter vectors, each of which
 fits the observations, and the spread among them reflects how well the
 data constrain each parameter.
-<code>aemetools::pest_posterior_params()</code> turns that ensemble into
+<code><a href="https://limnotrack.com/aemetools/reference/pest_posterior_params.html" class="external-link">aemetools::pest_posterior_params()</a></code> turns that ensemble into
 a <code>param_sets</code> list that <code><a href="../reference/run_aeme_ensemble.html">run_aeme_ensemble()</a></code> can
 run directly.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># a finished pestpp-ies calibration -- see the aemetools "staged-calibration"</span></span>
 <span><span class="co"># vignette for how to set one up</span></span>
-<span><span class="va">calib</span> <span class="op">&lt;-</span> <span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.github.io/aemetools/reference/read_simulation_output.html" class="external-link">read_calib</a></span><span class="op">(</span>ctrl <span class="op">=</span> <span class="va">cal_ctrl</span>, sim_id <span class="op">=</span> <span class="va">cal_id</span><span class="op">)</span></span>
+<span><span class="va">calib</span> <span class="op">&lt;-</span> <span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.com/aemetools/reference/read_simulation_output.html" class="external-link">read_calib</a></span><span class="op">(</span>ctrl <span class="op">=</span> <span class="va">cal_ctrl</span>, sim_id <span class="op">=</span> <span class="va">cal_id</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">post</span> <span class="op">&lt;-</span> <span class="fu">aemetools</span><span class="fu">::</span><span class="fu">pest_posterior_params</span><span class="op">(</span><span class="va">calib</span><span class="op">)</span></span>
+<span><span class="va">post</span> <span class="op">&lt;-</span> <span class="fu">aemetools</span><span class="fu">::</span><span class="fu"><a href="https://limnotrack.com/aemetools/reference/pest_posterior_params.html" class="external-link">pest_posterior_params</a></span><span class="op">(</span><span class="va">calib</span><span class="op">)</span></span>
 <span><span class="va">post</span></span>
 <span></span>
 <span><span class="va">aeme_post</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run_aeme_ensemble.html">run_aeme_ensemble</a></span><span class="op">(</span><span class="va">aeme</span>, model <span class="op">=</span> <span class="st">"glm_aed"</span>, path <span class="op">=</span> <span class="va">path</span>,</span>
