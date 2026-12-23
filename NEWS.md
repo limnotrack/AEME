@@ -8,6 +8,10 @@
   `library(AEME)`. 0.4.2 removed the per-function `data("key_naming")` calls; `key_naming` is
   now bound into the package namespace in `.onLoad()`. Added a regression test that runs in a
   fresh, unattached R session.
+* The default `aed.nml` (`inst/extdata/aed/aed.nml`) had the `aed_phytoplankton`
+  `n1_uptake_target_variable` / `n2_uptake_target_variable` swapped (`NIT_amm` / `NIT_nit`). Newer GLM-AED
+  builds stop at start-up with "n1/n2_uptake_target_variable are switched"; older builds crashed
+  with an access violation. They are now `NIT_nit` (n1) and `NIT_amm` (n2).
 
 # AEME 0.4.2
 
