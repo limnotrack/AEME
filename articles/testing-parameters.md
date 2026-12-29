@@ -116,8 +116,8 @@ one call, without touching the `Aeme` object at all.
 out <- run_model_test("glm_aed", path_glm,
                       param_overrides = list(Kw = 0.5),
                       tgt_vars = "HYD_temp")
-#> ℹ GLM-AED running... [2026-12-23 20:43:57]
-#> ✔ GLM-AED running... [2026-12-23 20:43:57] [451ms]
+#> ℹ GLM-AED running... [2026-12-29 20:37:41]
+#> ✔ GLM-AED running... [2026-12-29 20:37:41] [413ms]
 #> 
 ```
 
@@ -183,17 +183,17 @@ results <- lapply(kw_values, function(kw) {
   run_model_test("glm_aed", path_glm, param_overrides = list(Kw = kw),
                  tgt_vars = "HYD_temp")
 })
-#> ℹ GLM-AED running... [2026-12-23 20:43:58]
-#> ✔ GLM-AED running... [2026-12-23 20:43:59] [460ms]
+#> ℹ GLM-AED running... [2026-12-29 20:37:42]
+#> ✔ GLM-AED running... [2026-12-29 20:37:43] [371ms]
 #> 
-#> ℹ GLM-AED running... [2026-12-23 20:43:59]
-#> ✔ GLM-AED running... [2026-12-23 20:44:00] [447ms]
+#> ℹ GLM-AED running... [2026-12-29 20:37:43]
+#> ✔ GLM-AED running... [2026-12-29 20:37:44] [577ms]
 #> 
-#> ℹ GLM-AED running... [2026-12-23 20:44:01]
-#> ✔ GLM-AED running... [2026-12-23 20:44:01] [441ms]
+#> ℹ GLM-AED running... [2026-12-29 20:37:44]
+#> ✔ GLM-AED running... [2026-12-29 20:37:45] [368ms]
 #> 
-#> ℹ GLM-AED running... [2026-12-23 20:44:02]
-#> ✔ GLM-AED running... [2026-12-23 20:44:02] [468ms]
+#> ℹ GLM-AED running... [2026-12-29 20:37:45]
+#> ✔ GLM-AED running... [2026-12-29 20:37:46] [429ms]
 #> 
 names(results) <- paste0("Kw_", kw_values)
 ```

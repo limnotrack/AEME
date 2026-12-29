@@ -64,7 +64,7 @@ aeme <- build_aeme(path = path, aeme = aeme, model = model,
 #>   ℹ Using observed water level
 #> ! Missing values in observed water level
 #> ℹ Estimating surface water temperature
-#> ✔ Estimating surface water temperature [26ms]
+#> ✔ Estimating surface water temperature [22ms]
 #> 
 #> Estimating lake water levels for glm_aed
 #>   ℹ Optimizing parameters for water balance
@@ -118,11 +118,11 @@ aeme <- build_aeme(path = path, aeme = aeme, model = model,
 # Run models
 aeme <- run_aeme(aeme = aeme, model = model, verbose = FALSE,
 path = path, model_controls = model_controls)
-#> ℹ Running models... (Have you tried parallelizing?) [2026-12-23 20:14:54]
-#> ℹ GLM-AED running... [2026-12-23 20:14:54]
-#> ✔ GLM-AED running... [2026-12-23 20:14:56] [2.4s]
+#> ℹ Running models... (Have you tried parallelizing?) [2026-12-29 17:30:59]
+#> ℹ GLM-AED running... [2026-12-29 17:30:59]
+#> ✔ GLM-AED running... [2026-12-29 17:31:01] [2s]
 #> 
-#> ✔ Model run complete! [2026-12-23 20:14:56]
+#> ✔ Model run complete! [2026-12-29 17:31:01]
 get_output_vars(aeme, model)
 #>     Water temperature     Thermocline depth      Dissolved oxygen 
 #>            "HYD_temp"          "HYD_thmcln"             "CHM_oxy" 

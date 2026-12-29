@@ -88,7 +88,7 @@ structure and allows for condensed output to be printed to the console:
 
 aeme
 #> 
-#> ── AEME ────────────────────────────────────────────────────────────────────────
+#> ── AEME v0.4.2 ─────────────────────────────────────────────────────────────────
 #> 
 #> ── Lake ──
 #> 
@@ -98,13 +98,15 @@ aeme
 #> 
 #> ── Time ──
 #> 
-#> • Start: 2020-08-01; Stop: 2021-06-30; Time step: 3600
+#> • Start: 2020-08-01 00:00:00; Stop: 2021-06-30 00:00:00; Time step: 3600 s;
+#>   Output step: 86400 s
+#> • Timezone: UTC (timestamps stored UTC)
 #> • Spin up (days): GLM: 2; GOTM: 1; DYRESM: 1; Simstrat: 2
 #> 
 #> ── Configuration ──
 #> 
 #> • Model: dy_cd, glm_aed, gotm_wet, and simstrat_aed2
-#> • Path: 'C:\Users\mooret\AppData\Local\Temp\RtmpCYtUii\lake'
+#> • Path: 'C:\Users\tadhg\AppData\Local\Temp\RtmpS4InRN\lake'
 #> • Model controls: Present
 #> • Use biogeochemical model: Yes
 #> ┌ Model Configuration ─────────────────────────────────────────┐
@@ -114,6 +116,7 @@ aeme
 #> │      GLM-AED             Present             Present         │
 #> │      GOTM-WET            Present             Present         │
 #> │   SIMSTRAT-AED2          Present             Present         │
+#> │    SIMSTRAT-AED           Absent              Absent         │
 #> └──────────────────────────────────────────────────────────────┘
 #> 
 #> ── Observations ──
@@ -148,13 +151,14 @@ aeme
 #> ── Output ──
 #> 
 #> • DY-CD: 1
-#> • GLM-AED: 1
+#> • GLM-AED: 0
 #> • GOTM-WET: 1
 #> • SIMSTRAT-AED2: 1
-#> • Variables: 44
+#> • SIMSTRAT-AED: 0
+#> • Variables: 306
 #> Water temperature, Thermocline depth, Dissolved oxygen, Total chlorophyll a,
 #> Total nitrogen, Total phosphorus, Water level, Lake depth, Water density,
-#> Stratified, ... and 34 more
+#> Stratified, ... and 296 more
 ```
 
 Model data can be visualised easily using the
@@ -164,6 +168,8 @@ function:
 ``` r
 
 p1 <- plot_output(aeme = aeme, var_sim = "HYD_temp")
+#> ! All variables missing from model(s): 
+#> glm_aed
 p1
 ```
 
@@ -174,6 +180,8 @@ Also, visualising lake level plots.
 ``` r
 
 p2 <- plot_wlev(aeme = aeme)
+#> ! All variables missing from model(s): 
+#> glm_aed
 p2
 ```
 
@@ -201,5 +209,3 @@ website.
   meteorological data, calibration and sensitivity analysis.
 - [bathytools](https://limnotrack.com//bathytools/) - For processing
   lake bathymetry data.
-- [ltapi](https://github.com/limnotrack/ltapi) - For querying
-  LimnoTrack’s lake and water quality API.
