@@ -104,11 +104,14 @@ test_that("the daily companion keeps the layout of GLM's layer heights", {
   lake_dir <- withr::local_tempdir()
   dir.create(file.path(lake_dir, "glm_aed", "output"), recursive = TRUE)
   src <- file.path(lake_dir, "glm_aed", "output", "output.nc")
+  # the output file is located through the `out_fn` set in the GLM config
+  writeLines(c("&output", "  out_dir = 'output'", "  out_fn = 'output'", "/"),
+             file.path(lake_dir, "glm_aed", "glm3.nml"))
 
   # GLM's layout: `z` is both a dimension and a (lon, lat, z, time) variable
   dims <- list(
-    ncdf4::ncdim_def("lon", "", 1, create_dimvar = FALSE),
-    ncdf4::ncdim_def("lat", "", 1, create_dimvar = FALSE),
+    ncdf4::ncdim_def("lon", "", 1L, create_dimvar = FALSE),
+    ncdf4::ncdim_def("lat", "", 1L, create_dimvar = FALSE),
     ncdf4::ncdim_def("z", "", 1:3, create_dimvar = FALSE),
     ncdf4::ncdim_def("time", "hours since 2020-01-01 00:00:00", 1:48,
                      unlim = TRUE)
