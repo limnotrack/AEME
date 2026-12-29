@@ -34,7 +34,7 @@ test_that("derived TLI is calculated from annual means", {
     LKE_depths = depths,
     HYD_epidep = rep(5, n),
     PHY_tchla = mk(5), NIT_tn = mk(0.5), PHS_tp = mk(0.02),
-    LKE_photic = 3 * (1.5 + season)
+    RAD_secchi = 3 * (1.5 + season)
   )
   tli3 <- calc_LKE_tli3(out_list, NULL)
   tli4 <- calc_LKE_tli4(out_list, NULL)
@@ -54,7 +54,7 @@ test_that("derived TLI is calculated from annual means", {
                calc_tli4(mean(out_list$PHY_tchla[1, y1]),
                          mean(out_list$NIT_tn[1, y1]),
                          mean(out_list$PHS_tp[1, y1]),
-                         mean(out_list$LKE_photic[y1])))
+                         mean(out_list$RAD_secchi[y1])))
   # Differs from averaging the daily indices
   daily <- calc_tli3(out_list$PHY_tchla[1, ], out_list$NIT_tn[1, ],
                      out_list$PHS_tp[1, ])

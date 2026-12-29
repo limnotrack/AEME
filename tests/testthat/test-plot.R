@@ -4,9 +4,9 @@ test_that("plotting model met tile", {
   p1 <- plot_met_tile(aeme = aeme)
   testthat::expect_true(ggplot2::is_ggplot(p1))
 
-  p2 <- plot_met_tile(aeme = aeme, var_inp = c("MET_tmpair", "MET_pprain"))
+  p2 <- plot_met_tile(aeme = aeme, var_aeme = c("MET_tmpair", "MET_pprain"))
   testthat::expect_true(ggplot2::is_ggplot(p2))
-  p3 <- plot_met_tile(aeme = aeme, var_inp = c("MET_pprain"),
+  p3 <- plot_met_tile(aeme = aeme, var_aeme = c("MET_pprain"),
                       use_hydro_year = FALSE)
   testthat::expect_true(ggplot2::is_ggplot(p3))
 
@@ -49,14 +49,10 @@ test_that("plotting inflows and outflows", {
   testthat::expect_error({
     p3 <- plot_flows(aeme = aeme, flow = "outflow", var_sim = "HYD_temp")
   })
-  
-  path <- tempdir()
-  model_controls <- get_model_controls()
-  model <- c("glm_aed")
-  aeme <- build_aeme(path = path, aeme = aeme, model = model,
-                     model_controls = model_controls, ext_elev = 5) |> 
-    run_aeme()
-  
+
+  # Same checks again on an object that has been run
+  aeme <- aeme_run_fixture("physical")$aeme
+
   p1 <- plot_flows(aeme = aeme)
   testthat::expect_true(ggplot2::is_ggplot(p1))
   p2 <- plot_flows(aeme = aeme, flow = "inflow", var_sim = "temp")
@@ -67,28 +63,16 @@ test_that("plotting inflows and outflows", {
 })
 
 test_that("plotting model output works", {
-  aeme_file <- system.file("extdata/aeme.rds", package = "AEME")
-  aeme <- readRDS(aeme_file)
-  path <- tempdir()
-  model_controls <- get_model_controls(use_bgc = TRUE)
-  model <- c("glm_aed", "gotm_wet")
-  model <- filter_platform_models(model)
-  aeme <- build_aeme(path = path, aeme = aeme, model = model,
-                     model_controls = model_controls,  ext_elev = 5, 
-                     use_bgc = TRUE)
+  fx <- aeme_run_fixture("bgc")
+  aeme <- fx$aeme
+  model <- fx$model
 
-  testthat::expect_error({
-    p1 <- plot_output(aeme = aeme, model = model,
-                      var_sim = "HYD_temp", level = TRUE,
-                      print_plots = FALSE, var_lims = c(0, 30), ylim = c(0, 16))
-  })
-
+  # Input/structure plots (don't depend on model output)
   plake <- plot(aeme, "lake")
   testthat::expect_true(ggplot2::is_ggplot(plake))
 
   pinput <- plot(aeme, "input")
-  testthat::expect_true(ggplot2::is_ggplot(plake))
-
+  testthat::expect_true(ggplot2::is_ggplot(pinput))
 
   poutf <- plot(aeme, "outflows")
   testthat::expect_true(ggplot2::is_ggplot(poutf))
@@ -99,22 +83,25 @@ test_that("plotting model output works", {
   pwbal <- plot(aeme, "water_balance")
   testthat::expect_true(ggplot2::is_ggplot(pwbal))
 
-  # Run models
-  aeme <- run_aeme(aeme = aeme, model = model, verbose = FALSE,
-                   path = path, model_controls = model_controls)
-
+  # Plotting before running should error
+  aeme_unrun <- aeme
+  output(aeme_unrun) <- list()
+  testthat::expect_error({
+    plot_output(aeme = aeme_unrun, model = model,
+                var_sim = "HYD_temp", level = TRUE,
+                print_plots = FALSE, var_lims = c(0, 30), ylim = c(0, 16))
+  })
 
   p1 <- plot(aeme, "output")
   testthat::expect_true(ggplot2::is_ggplot(p1))
 
   p0 <- plot_output(aeme = aeme, var_sim = "temp")
   p0 <- plot_output(aeme = aeme, var_sim = "oxy")
-  
+
   p1 <- plot_output(aeme = aeme, model = model, var_sim = "HYD_temp",
                     level = TRUE, print_plots = FALSE, point_size = 1,
                     var_lims = c(0, 30), ylim = c(0, 16), facet = FALSE)
-  
-  plot_output(aeme = aeme, model = model, var_sim = "HYD_temp")
+
   plot_output(aeme = aeme, model = model, var_sim = "HYD_dens")
   plot_output(aeme = aeme, model = model, var_sim = "CHM_oxy", var_lims = c(0, 14))
   plot_output(aeme = aeme, model = model, var_sim = "PHY_tchla")
@@ -144,25 +131,11 @@ test_that("plotting model output works", {
 })
 
 test_that("plotting model summary output works", {
-  aeme_file <- system.file("extdata/aeme.rds", package = "AEME")
-  aeme <- readRDS(aeme_file)
+  fx <- aeme_run_fixture("bgc")
+  aeme <- fx$aeme
+  model <- fx$model
   obs_vars <- list_obs_vars(aeme)
   testthat::expect_true(is.vector(obs_vars))
-  path <- tempdir()
-  model_controls <- get_model_controls(use_bgc = TRUE)
-  model_controls <- set_vars_sim(model_controls, c("HYD_thmcln"))
-  inf_factor = c("dy_cd" = 1, "glm_aed" = 1, "gotm_wet" = 1)
-  outf_factor = c("dy_cd" = 1, "glm_aed" = 1, "gotm_wet" = 1)
-  model <- c("glm_aed", "gotm_wet")
-  model <- filter_platform_models(model)
-  aeme <- build_aeme(path = path, aeme = aeme, model = model,
-                     model_controls = model_controls, inf_factor = inf_factor,
-                     ext_elev = 5, use_bgc = TRUE)
-
-  # Run models
-  aeme <- run_aeme(aeme = aeme, model = model, verbose = FALSE,
-                   path = path, model_controls = model_controls,
-                   parallel = TRUE, ncore = getOption("ncore"))
 
   get_output_vars(aeme, model)
   aeme_summ <- summary(aeme)
@@ -179,31 +152,17 @@ test_that("plotting model summary output works", {
                          class = "aeme_error_aeme_summary")
 })
 
-
+# The observation-removal tests below only change what is *plotted against*,
+# not what the models simulate, so they reuse the cached run rather than
+# rebuilding and rerunning.
 test_that("plotting model output works with no lake observations", {
-  aeme_file <- system.file("extdata/aeme.rds", package = "AEME")
-  aeme <- readRDS(aeme_file)
-  path <- tempdir()
-  model_controls <- get_model_controls()
-  inf_factor = c("dy_cd" = 1, "glm_aed" = 1, "gotm_wet" = 1)
-  outf_factor = c("dy_cd" = 1, "glm_aed" = 1, "gotm_wet" = 1)
-  model <- c("glm_aed", "gotm_wet")
-  model <- filter_platform_models(model)
+  fx <- aeme_run_fixture("physical")
+  aeme <- fx$aeme
+  model <- fx$model
 
-  # Remove observations
   obs <- observations(aeme)
   obs$lake <- NULL
   observations(aeme) <- obs
-
-  aeme <- build_aeme(path = path, aeme = aeme, model = model,
-                     model_controls = model_controls, inf_factor = inf_factor,
-                     ext_elev = 5, use_bgc = FALSE)
-
-
-  # Run models
-  aeme <- run_aeme(aeme = aeme, model = model, verbose = FALSE,
-                   path = path, model_controls = model_controls,
-                   parallel = FALSE, ncore = getOption("ncore"))
 
   p1 <- plot_output(aeme = aeme, model = model, var_sim = "HYD_temp",
                     level = TRUE, print_plots = FALSE,
@@ -212,62 +171,31 @@ test_that("plotting model output works with no lake observations", {
 })
 
 test_that("plotting model output works with no lake & level observations", {
-  aeme_file <- system.file("extdata/aeme.rds", package = "AEME")
-  aeme <- readRDS(aeme_file)
-  path <- tempdir()
-  model_controls <- get_model_controls()
-  inf_factor = c("dy_cd" = 1, "glm_aed" = 1, "gotm_wet" = 1)
-  outf_factor = c("dy_cd" = 1, "glm_aed" = 1, "gotm_wet" = 1)
-  model <- c("glm_aed", "gotm_wet")
-  model <- filter_platform_models(model)
+  fx <- aeme_run_fixture("physical")
+  aeme <- fx$aeme
+  model <- fx$model
 
-  # Remove observations
   obs <- observations(aeme)
   obs$lake <- NULL
   obs$level <- NULL
   observations(aeme) <- obs
 
-  aeme <- build_aeme(path = path, aeme = aeme, model = model,
-                     model_controls = model_controls, inf_factor = inf_factor,
-                     ext_elev = 5, use_bgc = FALSE)
-
-
-  # Run models
-  aeme <- run_aeme(aeme = aeme, model = model, verbose = FALSE,
-                   path = path, model_controls = model_controls,
-                   parallel = F, ncore = getOption("ncore"))
-
   p1 <- plot_output(aeme = aeme, model = model, var_sim = "HYD_temp",
                     level = TRUE, print_plots = FALSE,
                     var_lims = c(0, 30), ylim = c(0, 16))
   testthat::expect_true(ggplot2::is_ggplot(p1))
-  
+
   p2 <- plot_wbal(aeme = aeme)
   testthat::expect_true(ggplot2::is_ggplot(p2))
-  
+
   p3 <- plot_wbal_annual(aeme = aeme)
   testthat::expect_true(ggplot2::is_ggplot(p3))
 })
 
 test_that("plotting model residuals for 2d and 1d variables", {
-  aeme_file <- system.file("extdata/aeme.rds", package = "AEME")
-  aeme <- readRDS(aeme_file)
-  path <- tempdir()
-  model_controls <- get_model_controls()
-  var_sim <- c("HYD_temp", "HYD_thmcln")
-  model_controls <- set_vars_sim(model_controls, var_sim)
-  inf_factor = c("dy_cd" = 1, "glm_aed" = 1, "gotm_wet" = 1)
-  outf_factor = c("dy_cd" = 1, "glm_aed" = 1, "gotm_wet" = 1)
-  model <- c("glm_aed", "gotm_wet")
-  model <- filter_platform_models(model)
-
-  aeme <- build_aeme(path = path, aeme = aeme, model = model,
-                     model_controls = model_controls, inf_factor = inf_factor,
-                     ext_elev = 5, use_bgc = FALSE)
-  # Run models
-  aeme <- run_aeme(aeme = aeme, model = model, verbose = FALSE,
-                   path = path, model_controls = model_controls,
-                   parallel = TRUE, ncore = getOption("ncore"))
+  fx <- aeme_run_fixture("physical")
+  aeme <- fx$aeme
+  model <- fx$model
 
   p1 <- plot_resid(aeme = aeme, model = model, var_sim = "HYD_temp")
   testthat::expect_true(ggplot2::is_ggplot(p1))
@@ -277,30 +205,15 @@ test_that("plotting model residuals for 2d and 1d variables", {
 })
 
 test_that("plotting phytoplankton model output works", {
-  aeme_file <- system.file("extdata/aeme.rds", package = "AEME")
-  aeme <- readRDS(aeme_file)
-  path <- tempdir()
-  model_controls <- get_model_controls(use_bgc = TRUE)
-  model_controls <- set_vars_sim(model_controls, c("PHY_tchla", "PHY_cyano",
-                                                    "PHY_green", "CHM_oxy",
-                                                    "NIT_tn", "PHS_tp",
-                                                   "ZOO_zoo1", "LKE_tli3"))
-  model <- c("glm_aed", "gotm_wet")
-  model <- filter_platform_models(model)
-  aeme <- build_aeme(path = path, aeme = aeme, model = model,
-                     model_controls = model_controls,
-                     ext_elev = 5, use_bgc = TRUE)
-
-  # Run models
-  aeme <- run_aeme(aeme = aeme, model = model, verbose = FALSE,
-                   path = path, model_controls = model_controls)
+  fx <- aeme_run_fixture("bgc")
+  aeme <- fx$aeme
+  model <- fx$model
 
   p1 <- plot_ts(aeme = aeme, model = model, var_sim = "HYD_temp", obs_size = 1)
   testthat::expect_true(ggplot2::is_ggplot(p1))
-  p1 <- plot_ts(aeme = aeme, model = model, var_sim = "HYD_temp", 
+  p1 <- plot_ts(aeme = aeme, model = model, var_sim = "HYD_temp",
                 depth_range = c(0, 1))
   testthat::expect_true(ggplot2::is_ggplot(p1))
-  
 
   p2 <- plot_phytos(aeme = aeme, model = model)
   testthat::expect_true(ggplot2::is_ggplot(p2))
@@ -310,9 +223,6 @@ test_that("plotting phytoplankton model output works", {
 
   p4 <- plot_phs(aeme = aeme, model = model)
   testthat::expect_true(ggplot2::is_ggplot(p4))
-
-  # p5 <- plot_zoops(aeme = aeme, model = model)
-  # testthat::expect_true(ggplot2::is_ggplot(p5))
 })
 
 test_that("plotting water balance components", {

@@ -12,21 +12,16 @@
 #' @noRd
 resolve_dependencies <- function(vars_sim, deps = .deriv_deps) {
   
+  # Depth-first post-order: every variable is placed after its dependencies
+  # (so e.g. LKE_tli4 is computed after RAD_secchi), keeping the requested
+  # order otherwise.
   resolved <- character(0)
-  to_process <- vars_sim
-  
-  while (length(to_process) > 0) {
-    v <- to_process[1]
-    to_process <- to_process[-1]
-    
-    if (!v %in% resolved) {
-      resolved <- c(resolved, v)
-      new <- deps[[v]]
-      if (length(new) > 0) {
-        to_process <- unique(c(to_process, new))
-      }
-    }
+  visit <- function(v) {
+    if (v %in% resolved) return(invisible())
+    for (d in deps[[v]]) visit(d)
+    resolved <<- c(resolved, v)
   }
+  for (v in vars_sim) visit(v)
   
   # ---- enforce ordering: HYD_* comes first ----
   is_hyd <- grepl("^HYD_", resolved)

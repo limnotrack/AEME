@@ -34,6 +34,8 @@ NULL
   HYD_schstb = calc_HYD_schstb,
   HYD_nrgcnt = calc_HYD_nrgcnt,
   LKE_nrgtot = calc_LKE_nrgtot,
+  # Light
+  RAD_secchi = calc_RAD_secchi,
   # CHM oxygen variables
   CHM_oxyepi = calc_CHM_oxyepi,
   CHM_oxyhyp = calc_CHM_oxyhyp,
@@ -51,6 +53,9 @@ NULL
   LKE_tli4   = calc_LKE_tli4
 )
 
+# Phytoplankton group shares (daily, monthly, seasonal; see calc_phyto_share.R)
+.deriv_registry <- c(.deriv_registry, .phyto_share_calcs)
+
 .deriv_deps <- list(
   # HYD
   HYD_strat  = character(0),
@@ -61,6 +66,9 @@ NULL
   HYD_schstb = character(0),
   HYD_nrgcnt = character(0),
   LKE_nrgtot = character(0),
+
+  # Light (reads LKE_efold / RAD_extc natively from the model output)
+  RAD_secchi = character(0),
 
   # CHM oxygen
   CHM_oxyepi = "HYD_epidep",
@@ -75,7 +83,13 @@ NULL
   LKE_tlic   = "HYD_epidep",
   LKE_tlin   = "HYD_epidep",
   LKE_tlip   = "HYD_epidep",
-  LKE_tlise = character(0),
+  LKE_tlise = "RAD_secchi",
   LKE_tli3   = "HYD_epidep",
-  LKE_tli4   = "HYD_epidep"
+  LKE_tli4   = c("HYD_epidep", "RAD_secchi")
 )
+
+# Phytoplankton shares need the epilimnion depth (the raw PHY_* variables are
+# read natively from the model output)
+.deriv_deps <- c(.deriv_deps,
+                 stats::setNames(rep(list("HYD_epidep"), length(.phyto_share_calcs)),
+                                 names(.phyto_share_calcs)))

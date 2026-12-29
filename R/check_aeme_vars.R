@@ -23,7 +23,6 @@
 
 check_aeme_vars <- function(x, aeme = NULL) {
   # Load key dataset
-  data("key_naming", package = "AEME", envir = environment())
   valid_vars <- key_naming$var_aeme  # column with valid variable names
 
   loaded_vars <- character()

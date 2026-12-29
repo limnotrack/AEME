@@ -135,5 +135,3 @@ calibration, and more) are listed under
 - [aemetools](https://limnotrack.com/aemetools/) - For downloading meteorological data, calibration and sensitivity analysis.
 - [bathytools](https://limnotrack.com//bathytools/) - For processing lake
 bathymetry data.
-- [ltapi](https://github.com/limnotrack/ltapi) - For querying LimnoTrack's
-lake and water quality API.

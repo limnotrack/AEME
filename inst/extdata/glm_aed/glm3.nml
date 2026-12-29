@@ -4,7 +4,7 @@
 !
 ! sim_name         [string]  title of simulation
 ! max_layers       [integer] maximum number of layers
-! min_layer_vol    [real]    minimum layer volume (m3 * 1000)
+! min_layer_vol    [real]    minimum layer volume (fraction of lake volume)
 ! min_layer_thick  [real]    minimum thickness of a layer (m)
 ! max_layer_thick  [real]    maximum thickness of a layer (m)
 ! Kw               [real]    background light attenuation (m**-1)

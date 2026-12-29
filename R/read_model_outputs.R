@@ -399,13 +399,15 @@ read_model_outputs <- function(nc = NULL, lake_dir, model, vars_sim = NULL,
                "LKE_evpflx", "LKE_evpvol", "LKE_pcpvol",
                # Derived vars
                "HYD_thmcln", "HYD_strat", "HYD_ctrbuy", "HYD_epidep",
-               "HYD_hypdep", "HYD_schstb", "LKE_nrgtot",
+               "HYD_hypdep", "HYD_schstb", "LKE_nrgtot", "RAD_secchi",
                # HYD_nrgcnt deliberately excluded: it is depth-resolved
                # (same shape as HYD_temp/LKE_depths), not a scalar-per-
                # timestep variable like the others in this list.
                "CHM_oxycln", "CHM_oxyepi", "CHM_oxyhyp",
                "CHM_oxymet", "CHM_oxymom", "CHM_oxynal", "LKE_tlic", "LKE_tlin",
-               "LKE_tlip", "LKE_tlise", "LKE_tli3", "LKE_tli4"
+               "LKE_tlip", "LKE_tlise", "LKE_tli3", "LKE_tli4",
+               # Phytoplankton group shares (daily, monthly, seasonal)
+               names(.phyto_share_calcs)
                )
   vars_1d_in <- vars_1d[vars_1d %in% names(out_list)]
   if (length(vars_1d_in) > 0) {
